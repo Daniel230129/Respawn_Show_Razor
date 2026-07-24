@@ -96,7 +96,7 @@ namespace Respawn_Show_Razor.Pages.Carrito
                     usuarioId = usuarioId,
                     fechaPedido = DateTime.UtcNow,
                     totalPagado = carrito.Sum(c => c.Precio * c.Cantidad),
-                    estado = "Completado"
+                    estado = "En proceso"
                 },
                 carrito = carrito.Select(c => new
                 {
