@@ -1,0 +1,47 @@
+﻿@page
+@model Respawn_Show_Razor.Pages.Auth.LoginModel
+@{
+    ViewData["Title"] = "Iniciar Sesión";
+}
+
+<div style="min-height: 80vh; display: flex; align-items: center; justify-content: center; padding: 2rem;">
+    <div style="background: #111128; border: 1px solid #1e1e3f; border-radius: 16px; padding: 3rem; width: 100%; max-width: 450px; box-shadow: 0 8px 32px rgba(0, 212, 255, 0.1);">
+
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <h1 style="color: #00D4FF; font-family: 'Orbitron', sans-serif; margin: 0; font-size: 2rem;">INICIAR SESIÓN</h1>
+            <p style="color: #A0ADB8; margin-top: 10px;">Bienvenido de vuelta a la base</p>
+        </div>
+
+        @if (TempData["MensajeExito"] != null)
+        {
+            <div style="background: rgba(0, 255, 136, 0.1); color: #00FF88; border: 1px solid #00FF88; padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center; font-weight: bold;">
+                @TempData["MensajeExito"]
+            </div>
+        }
+
+        <form method="post" style="display: flex; flex-direction: column; gap: 20px;">
+
+            <!-- Correo -->
+            <div>
+                <label style="color: #A0ADB8; font-weight: bold; margin-bottom: 8px; display: block;">Correo Electrónico</label>
+                <input type="email" asp-for="LoginData.Correo" required placeholder="ejemplo@correo.com" style="width: 100%; padding: 14px; border-radius: 8px; border: 1px solid #30363d; background: #0a0a1a; color: white; font-size: 1rem;" />
+            </div>
+
+            <!-- Contraseña -->
+            <div>
+                <label style="color: #A0ADB8; font-weight: bold; margin-bottom: 8px; display: block;">Contraseña</label>
+                <input type="password" asp-for="LoginData.Password" required placeholder="••••••••" style="width: 100%; padding: 14px; border-radius: 8px; border: 1px solid #30363d; background: #0a0a1a; color: white; font-size: 1rem;" />
+            </div>
+
+            <!-- Botón Login -->
+            <button type="submit" style="background: linear-gradient(135deg, #00D4FF, #0077ff); color: #000; padding: 16px; border: none; border-radius: 8px; font-weight: 900; font-size: 1.1rem; cursor: pointer; font-family: 'Orbitron', sans-serif; margin-top: 10px;">
+                🚀 ACCEDER
+            </button>
+
+        </form>
+
+        <div style="text-align: center; margin-top: 2rem; color: #A0ADB8;">
+            ¿No tienes cuenta? <a asp-page="/Auth/Registro" style="color: #00FF88; text-decoration: none; font-weight: bold;">Regístrate aquí</a>
+        </div>
+    </div>
+</div>

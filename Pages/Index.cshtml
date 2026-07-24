@@ -1,0 +1,24 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+<div style="text-align: center; padding: 4rem 1rem;">
+    <h1 style="font-family: 'Orbitron', sans-serif; font-size: 3.5rem; font-weight: 900; background: linear-gradient(135deg, #00D4FF, #7B2FBE); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        Sube de Nivel.
+    </h1>
+    <p style="color: #A0ADB8; font-size: 1.2rem; max-width: 600px; margin: 1rem auto 2.5rem;">
+        Bienvenido a Respawn Shop, la tienda definitiva de videojuegos físicos y digitales. Explora nuestro catálogo y equipa tu inventario.
+    </p>
+
+    <div style="display: flex; gap: 15px; justify-content: center;">
+        <a asp-page="/Catalogo/Index" style="background: linear-gradient(135deg, #00D4FF, #7B2FBE); color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; font-family: 'Orbitron', sans-serif;">
+            VER CATÁLOGO 🎮
+        </a>
+        <!-- Este botón llama a la función JS -->
+        <button onclick="mostrarMensajeEasterEgg()" style="background: transparent; border: 1px solid #00D4FF; color: #00D4FF; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: bold;">
+            ¿Qué es esto?
+        </button>
+    </div>
+</div>

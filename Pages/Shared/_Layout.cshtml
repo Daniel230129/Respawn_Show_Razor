@@ -1,0 +1,94 @@
+﻿@using Microsoft.AspNetCore.Http
+@using System.Text.Json
+@using Respawn_Show_Razor.Models
+@{
+    // 1. Leemos la memoria temporal directamente desde el diseño
+    var sessionString = Context.Session.GetString("CarritoCompras");
+    var carrito = string.IsNullOrEmpty(sessionString)
+        ? new List<ItemCarrito>()
+        : JsonSerializer.Deserialize<List<ItemCarrito>>(sessionString);
+
+    // 2. Sumamos la cantidad total de juegos
+    int cantidadEnCarrito = carrito?.Sum(i => i.Cantidad) ?? 0;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Respawn Shop</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body style="background: #060612; color: #FFFFFF; font-family: 'Inter', sans-serif; margin: 0; display: flex; flex-direction: column; min-height: 100vh;">
+
+    <!-- HEADER Y NAVBAR PERSONALIZADO -->
+    <header class="navbar" style="background: rgba(6, 6, 18, 0.9); border-bottom: 1px solid #1e1e3f; padding: 0 2rem; height: 70px; display: flex; align-items: center; justify-content: space-between;">
+        <a asp-page="/Index" style="color: #FFFFFF; text-decoration: none; font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1.3rem;">
+            <span style="color: #00D4FF;">🎮</span> Respawn Shop
+        </a>
+
+        <nav>
+            <ul style="display: flex; gap: 15px; list-style: none; margin: 0; padding: 0; align-items: center;">
+                <li><a asp-page="/Index" style="color: #A0ADB8; text-decoration: none; padding: 8px;">Inicio</a></li>
+                <li><a asp-page="/Catalogo/Index" style="color: #A0ADB8; text-decoration: none; padding: 8px;">Catálogo</a></li>
+
+                <!-- 🚀 NUEVO BOTÓN DEL CARRITO -->
+                <li>
+                    <a asp-page="/Carrito/Index" style="display: flex; align-items: center; gap: 5px; background: #111128; border: 1px solid #00D4FF; color: #00D4FF; text-decoration: none; padding: 6px 12px; border-radius: 8px; font-weight: bold; font-family: 'Orbitron', sans-serif;">
+                        🛒 Carrito
+                        @if (cantidadEnCarrito > 0)
+                        {
+                            <span style="background: #00FF88; color: #000; padding: 2px 6px; border-radius: 50%; font-size: 0.8rem; font-weight: 900;">
+                                @cantidadEnCarrito
+                            </span>
+                        }
+                    </a>
+                </li>
+
+                @if (User.Identity != null && User.Identity.IsAuthenticated)
+                {
+                    <li><a asp-page="/MisPedidos/Index" style="color: #A0ADB8; text-decoration: none; padding: 8px;">📦 Mis Pedidos</a></li>
+
+                    @if (User.IsInRole("Administrador") || User.IsInRole("Admin"))
+                    {
+                        <li><a asp-page="/Admin/Index" style="color: #FFD700; text-decoration: none; padding: 8px; font-weight: bold;">👑 Panel Admin</a></li>
+                    }
+
+                    <li style="color: #00FF88; font-weight: bold; font-size: 0.9rem; margin-left: 10px;">
+                        👾 @User.Identity.Name
+                    </li>
+
+                    <li>
+                        <a asp-page="/Auth/Logout" style="color: #FF006E; text-decoration: none; padding: 6px 12px; border: 1px solid #FF006E; border-radius: 6px; font-weight: bold; font-size: 0.85rem;">
+                            🚪 Salir
+                        </a>
+                    </li>
+                }
+                else
+                {
+                    <li>
+                        <a asp-page="/Auth/Login" style="background: linear-gradient(135deg, #7B2FBE, #4a1c73); color: white; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-weight: bold; font-family: 'Orbitron', sans-serif; font-size: 0.85rem;">
+                            🔑 Iniciar Sesión
+                        </a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    </header>
+
+    <main role="main" style="flex: 1; padding: 2rem;">
+        @RenderBody()
+    </main>
+
+    <footer style="background: #0a0a1a; border-top: 1px solid #1e1e3f; padding: 1.5rem; text-align: center; color: #A0ADB8; font-size: 0.9rem;">
+        <div class="container">
+            &copy; 2026 - Respawn Shop - Proyecto Final Web II
+        </div>
+    </footer>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

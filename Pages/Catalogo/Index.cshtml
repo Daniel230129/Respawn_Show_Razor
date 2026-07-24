@@ -1,0 +1,54 @@
+﻿@page
+@model Respawn_Show_Razor.Pages.Catalogo.IndexModel
+@{
+    ViewData["Title"] = "Catálogo";
+}
+
+<div class="container">
+    <h1 style="font-family: 'Orbitron', sans-serif; color: #FFFFFF; margin-bottom: 2rem; border-bottom: 2px solid #00D4FF; padding-bottom: 10px; display: inline-block;">
+        🎮 Nuestro Catálogo
+    </h1>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 25px;">
+
+        @foreach (var p in Model.Productos)
+        {
+            <div style="background: #111128; border: 1px solid #1e1e3f; border-radius: 16px; padding: 16px; transition: transform 0.3s ease;">
+
+                <img src="@(p.Imagenes?.FirstOrDefault()?.Url ?? "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Crect width='200' height='200' fill='%231e1e3f'/%3E%3Ctext x='50%25' y='50%25' font-size='50' text-anchor='middle' dy='.3em'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E")"
+                     alt="@p.Nombre" style="width: 100%; border-radius: 12px; margin-bottom: 15px; aspect-ratio: 1/1; object-fit: cover;" />
+
+                <h3 style="color: #FFFFFF; font-size: 1.1rem; margin: 0 0 5px 0; font-family: 'Inter', sans-serif;">@p.Nombre</h3>
+
+                <span style="font-size: 0.75rem; background: rgba(123,47,190,0.2); color: #B07EFF; padding: 3px 8px; border-radius: 4px;">
+                    @(p.EsDigital ? "💿 DIGITAL" : "🗃️ FÍSICO")
+                </span>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+                    <span style="color: #00FF88; font-weight: 900; font-size: 1.3rem; font-family: 'Orbitron', sans-serif;">
+                        $@p.Precio.ToString("0.00")
+                    </span>
+
+                    @if (p.Stock <= 0)
+                    {
+                        <span style="background: #FF006E; color: white; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: bold;">AGOTADO</span>
+                    }
+                    else
+                    {
+                        <span style="color: #00D4FF; font-size: 0.85rem; border: 1px solid #00D4FF; padding: 4px 8px; border-radius: 6px;">
+                            Stock: @p.Stock
+                        </span>
+                    }
+                </div>
+
+                <!-- 🚀 NUEVO BOTÓN DE ENLACE A DETALLES -->
+                <div style="margin-top: 15px;">
+                    <a asp-page="/Catalogo/Detalles" asp-route-id="@p.Id" style="display: block; text-align: center; background: linear-gradient(135deg, #00D4FF, #0077ff); color: #000; text-decoration: none; padding: 10px; border-radius: 8px; font-weight: bold; font-family: 'Orbitron', sans-serif; transition: opacity 0.2s;">
+                        VER DETALLES 👁️
+                    </a>
+                </div>
+
+            </div>
+        }
+    </div>
+</div>

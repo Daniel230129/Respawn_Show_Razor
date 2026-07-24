@@ -1,0 +1,113 @@
+﻿@page
+@model Respawn_Show_Razor.Pages.Carrito.IndexModel
+@{
+    ViewData["Title"] = "Mi Carrito";
+}
+
+<div class="container" style="padding: 2rem 0; min-height: 70vh;">
+    <h1 style="font-family: 'Orbitron', sans-serif; color: #FFFFFF; border-bottom: 2px solid #00D4FF; padding-bottom: 10px; display: inline-block;">
+        🛒 Tu Carrito de Compras
+    </h1>
+
+    @if (TempData["ErrorStock"] != null)
+    {
+        <div style="background: rgba(255, 0, 110, 0.1); color: #FF006E; border: 1px solid #FF006E; padding: 15px; border-radius: 8px; margin-top: 15px; text-align: center; font-weight: bold;">
+            @TempData["ErrorStock"]
+        </div>
+    }
+
+    @if (Model.Carrito.Count == 0)
+    {
+        <div style="text-align: center; padding: 4rem 2rem; background: #111128; border-radius: 16px; border: 1px solid #1e1e3f; margin-top: 2rem;">
+            <h2 style="color: #A0ADB8; font-family: 'Orbitron', sans-serif;">Tu carrito está vacío 🛸</h2>
+            <p style="color: #6c757d;">Parece que aún no has seleccionado ningún juego.</p>
+            <a asp-page="/Catalogo/Index" style="display: inline-block; background: #00D4FF; color: #000; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; margin-top: 1rem; font-family: 'Orbitron', sans-serif;">
+                IR AL CATÁLOGO
+            </a>
+        </div>
+    }
+    else
+    {
+        <div style="background: #111128; border-radius: 16px; border: 1px solid #1e1e3f; padding: 2rem; margin-top: 2rem;">
+
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="border-bottom: 1px solid #30363d; color: #00D4FF; font-family: 'Orbitron', sans-serif;">
+                        <th style="padding: 15px 10px;">Juego</th>
+                        <th style="padding: 15px 10px;">Precio</th>
+                        <th style="padding: 15px 10px;">Cant.</th>
+                        <th style="padding: 15px 10px;">Subtotal</th>
+                        <th style="padding: 15px 10px; text-align: center;">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Carrito)
+                    {
+                        <tr style="border-bottom: 1px solid #1e1e3f;">
+                            <td style="padding: 15px 10px; display: flex; align-items: center; gap: 15px;">
+                                <img src="@item.UrlImagen" alt="@item.Nombre" style="width: 50px; height: 50px; object-fit: cover; border-radius: 6px;" />
+                                <span style="font-weight: bold; color: #FFFFFF;">@item.Nombre</span>
+                            </td>
+                            <td style="padding: 15px 10px; color: #A0ADB8;">$@item.Precio.ToString("0.00")</td>
+
+                            <!-- 🚀 NUEVO: Botones de Sumar y Restar -->
+                            <td style="padding: 15px 10px;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <form method="post" asp-page-handler="ActualizarCantidad" style="margin: 0;">
+                                        <input type="hidden" name="id" value="@item.ProductoId" />
+                                        <input type="hidden" name="cambio" value="-1" />
+                                        <button type="submit" style="background: #1e1e3f; color: white; border: 1px solid #30363d; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.2s;" onmouseover="this.style.background='#FF006E'" onmouseout="this.style.background='#1e1e3f'">-</button>
+                                    </form>
+
+                                    <span style="color: #FFFFFF; font-weight: bold; width: 20px; text-align: center; font-size: 1.1rem;">@item.Cantidad</span>
+
+                                    <form method="post" asp-page-handler="ActualizarCantidad" style="margin: 0;">
+                                        <input type="hidden" name="id" value="@item.ProductoId" />
+                                        <input type="hidden" name="cambio" value="1" />
+                                        <button type="submit" style="background: #1e1e3f; color: white; border: 1px solid #30363d; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.2s;" onmouseover="this.style.background='#00FF88'; this.style.color='black';" onmouseout="this.style.background='#1e1e3f'; this.style.color='white';">+</button>
+                                    </form>
+                                </div>
+                            </td>
+
+                            <td style="padding: 15px 10px; color: #00FF88; font-weight: bold;">$@((item.Precio * item.Cantidad).ToString("0.00"))</td>
+                            <td style="padding: 15px 10px; text-align: center;">
+                                <form method="post" asp-page-handler="Eliminar">
+                                    <input type="hidden" name="id" value="@item.ProductoId" />
+                                    <button type="submit" style="background: transparent; border: 1px solid #FF006E; color: #FF006E; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.2s;">
+                                        ❌
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <!-- Sección de Totales y Botones -->
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 30px; padding-top: 20px; border-top: 2px dashed #30363d;">
+
+                <!-- 🚀 NUEVO: Botón de Vaciar Carrito mejorado -->
+                <form method="post" asp-page-handler="Vaciar">
+                    <button type="submit" style="background: transparent; border: 2px solid #FF006E; color: #FF006E; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; font-family: 'Orbitron', sans-serif; transition: 0.3s; box-shadow: 0 0 10px rgba(255, 0, 110, 0.2);" onmouseover="this.style.background='#FF006E'; this.style.color='white';" onmouseout="this.style.background='transparent'; this.style.color='#FF006E';">
+                        🗑️ VACIAR CARRITO
+                    </button>
+                </form>
+
+                <div style="text-align: right;">
+                    <h3 style="color: #A0ADB8; margin: 0; font-size: 1rem;">TOTAL A PAGAR</h3>
+                    <h2 id="total-precio" style="color: #00FF88; font-family: 'Orbitron', sans-serif; font-size: 2.5rem; margin: 5px 0 20px 0;">
+                        $@Model.Total.ToString("0.00")
+                    </h2>
+
+                    <!-- Aquí conectaremos la compra final después -->
+                    <form method="post" asp-page-handler="ProcesarCompra">
+                        <button type="submit" style="background: linear-gradient(135deg, #00FF88, #00b35e); color: #000; border: none; padding: 15px 30px; border-radius: 8px; font-weight: 900; font-size: 1.2rem; font-family: 'Orbitron', sans-serif; cursor: pointer; box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3); transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                            💳 PROCESAR COMPRA
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    }
+</div>

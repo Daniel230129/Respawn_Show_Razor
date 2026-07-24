@@ -1,0 +1,89 @@
+﻿@page "{id:int}"
+@model Respawn_Show_Razor.Pages.Catalogo.DetallesModel
+@{
+    ViewData["Title"] = Model.Producto?.Nombre;
+}
+
+<div class="container" style="padding: 2rem 0;">
+
+    <!-- 🚀 AQUÍ ESTÁ EL MENSAJE VERDE DEL CARRITO -->
+    @if (TempData["Mensaje"] != null)
+    {
+        <div style="background: rgba(0, 255, 136, 0.1); color: #00FF88; border: 1px solid #00FF88; padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center; font-weight: bold;">
+            @TempData["Mensaje"]
+        </div>
+    }
+
+    <!-- Botón para volver -->
+    <a asp-page="/Catalogo/Index" style="color: #00D4FF; text-decoration: none; font-weight: bold; margin-bottom: 2rem; display: inline-block;">
+        &larr; Volver al Catálogo
+    </a>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 3rem; background: #111128; border: 1px solid #1e1e3f; border-radius: 16px; padding: 2rem;">
+
+        <!-- COLUMNA IZQUIERDA: IMAGEN -->
+        <div style="text-align: center;">
+            <img src="@(Model.Producto?.Imagenes?.FirstOrDefault()?.Url ?? "https://via.placeholder.com/400x500?text=Sin+Imagen")"
+                 alt="@Model.Producto?.Nombre"
+                 style="width: 100%; max-width: 400px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 212, 255, 0.2);" />
+        </div>
+
+        <!-- COLUMNA DERECHA: INFO Y COMPRA -->
+        <div>
+            <!-- Título y Etiquetas -->
+            <h1 style="color: #FFD700; font-family: 'Orbitron', sans-serif; font-size: 2.5rem; margin-top: 0; margin-bottom: 10px;">
+                @Model.Producto?.Nombre
+            </h1>
+
+            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <span style="background: #30363d; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; color: #A0ADB8;">
+                    @(Model.Producto?.EsDigital == true ? "💿 DIGITAL" : "🗃️ FÍSICO")
+                </span>
+                <span style="background: rgba(0, 212, 255, 0.2); padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; color: #00D4FF;">
+                    @Model.Producto?.Genero
+                </span>
+            </div>
+
+            <!-- Precio y Stock -->
+            <div style="margin-bottom: 30px;">
+                <span style="font-size: 2.5rem; color: #00FF88; font-weight: 900; font-family: 'Orbitron', sans-serif;">
+                    $@Model.Producto?.Precio.ToString("0.00")
+                </span>
+                <p style="color: @(Model.Producto?.Stock > 0 ? "#A0ADB8" : "#FF006E"); margin-top: 5px;">
+                    @(Model.Producto?.Stock > 0 ? $"Stock disponible: {Model.Producto?.Stock} unidades" : "Agotado por el momento")
+                </p>
+            </div>
+
+            <!-- 🚀 FORMULARIO DEL CARRITO -->
+            @if (Model.Producto?.Stock > 0)
+            {
+                <form method="post" asp-page-handler="AgregarAlCarrito" style="display: flex; gap: 15px; margin-bottom: 30px;">
+                    <input type="hidden" name="productoId" value="@Model.Producto?.Id" />
+
+                    <input type="number" name="cantidad" value="1" min="1" max="@Model.Producto?.Stock"
+                           style="width: 80px; padding: 12px; border-radius: 8px; border: 1px solid #30363d; background: #0a0a1a; color: white; text-align: center; font-size: 1.2rem; font-weight: bold;" />
+
+                    <button type="submit" style="flex: 1; background: linear-gradient(135deg, #00FF88, #00b35e); color: #000; border: none; border-radius: 8px; font-weight: 900; font-size: 1.1rem; cursor: pointer; font-family: 'Orbitron', sans-serif; box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);">
+                        🛒 AÑADIR AL CARRITO
+                    </button>
+                </form>
+            }
+
+            <!-- Descripción de la historia -->
+            <h3 style="color: #FFFFFF; font-family: 'Orbitron', sans-serif; border-bottom: 1px solid #1e1e3f; padding-bottom: 10px;">Sinopsis</h3>
+            <p style="color: #A0ADB8; line-height: 1.6; font-size: 1rem;">
+                @Model.Producto?.Descripcion
+            </p>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Producto?.Requisitos))
+            {
+                <h3 style="color: #FFFFFF; font-family: 'Orbitron', sans-serif; border-bottom: 1px solid #1e1e3f; padding-bottom: 10px; margin-top: 2rem;">
+                    🖥️ Requisitos del Sistema
+                </h3>
+                <p style="color: #A0ADB8; line-height: 1.6; font-size: 0.95rem;">
+                    @Model.Producto?.Requisitos
+                </p>
+            }
+        </div>
+    </div>
+</div>

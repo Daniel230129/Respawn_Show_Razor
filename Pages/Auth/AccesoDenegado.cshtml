@@ -1,0 +1,21 @@
+﻿@page
+@{
+    ViewData["Title"] = "Acceso Denegado";
+}
+
+<div style="min-height: 70vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2rem;">
+    <div style="background: #111128; border: 1px solid #FF006E; border-radius: 16px; padding: 3rem; max-width: 500px; box-shadow: 0 8px 32px rgba(255, 0, 110, 0.15);">
+
+        <h1 style="font-size: 4rem; margin: 0;">🛑</h1>
+        <h2 style="color: #FF006E; font-family: 'Orbitron', sans-serif; margin-top: 1rem; font-size: 2rem;">ACCESO RESTRINGIDO</h2>
+
+        <p style="color: #A0ADB8; font-size: 1.1rem; margin: 1.5rem 0;">
+            Nivel de autorización insuficiente. Tu cuenta no tiene los permisos necesarios para acceder a esta zona del sistema.
+        </p>
+
+        <a asp-page="/Index" style="display: inline-block; background: #FF006E; color: white; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; font-family: 'Orbitron', sans-serif;">
+            🔙 VOLVER A LA BASE
+        </a>
+
+    </div>
+</div>
