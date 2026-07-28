@@ -1,4 +1,4 @@
-﻿@page
+@page
 @model Respawn_Show_Razor.Pages.Carrito.IndexModel
 @{
     ViewData["Title"] = "Mi Carrito";
@@ -99,12 +99,33 @@
                         $@Model.Total.ToString("0.00")
                     </h2>
 
-                    <!-- Aquí conectaremos la compra final después -->
-                    <form method="post" asp-page-handler="ProcesarCompra">
-                        <button type="submit" style="background: linear-gradient(135deg, #00FF88, #00b35e); color: #000; border: none; padding: 15px 30px; border-radius: 8px; font-weight: 900; font-size: 1.2rem; font-family: 'Orbitron', sans-serif; cursor: pointer; box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3); transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-                            💳 PROCESAR COMPRA
-                        </button>
-                    </form>
+                    @if (User.Identity != null && User.Identity.IsAuthenticated)
+                    {
+                        <!-- Usuario logueado: mostrar botón de pago -->
+                        <form method="post" asp-page-handler="ProcesarCompra">
+                            <button type="submit" style="background: linear-gradient(135deg, #00FF88, #00b35e); color: #000; border: none; padding: 15px 30px; border-radius: 8px; font-weight: 900; font-size: 1.2rem; font-family: 'Orbitron', sans-serif; cursor: pointer; box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3); transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                                💳 PROCESAR COMPRA
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <!-- Usuario NO logueado: aviso y botón de login -->
+                        <div style="background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.3); border-radius: 12px; padding: 1.2rem 1.5rem; text-align: center; max-width: 320px;">
+                            <p style="color: #A0ADB8; font-size: 0.9rem; margin: 0 0 12px;">
+                                🔒 Debes <strong style="color: #00D4FF;">iniciar sesión</strong> o <strong style="color:#00FF88;">registrarte</strong> para pagar.<br/>
+                                <span style="font-size:0.78rem; color:#666;">Tu carrito se conservará.</span>
+                            </p>
+                            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+                                <a asp-page="/Auth/Login" style="background: linear-gradient(135deg,#7B2FBE,#4a1c73); color:#fff; padding:10px 20px; border-radius:8px; font-weight:700; text-decoration:none; font-family:'Orbitron',sans-serif; font-size:0.8rem;">
+                                    🔑 INICIAR SESIÓN
+                                </a>
+                                <a asp-page="/Auth/Registro" style="background: linear-gradient(135deg,#00FF88,#00b35e); color:#000; padding:10px 20px; border-radius:8px; font-weight:700; text-decoration:none; font-family:'Orbitron',sans-serif; font-size:0.8rem;">
+                                    ✅ REGISTRARSE
+                                </a>
+                            </div>
+                        </div>
+                    }
                 </div>
             </div>
 

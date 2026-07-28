@@ -1,4 +1,4 @@
-﻿@page
+@page
 @model Respawn_Show_Razor.Pages.Auth.LoginModel
 @{
     ViewData["Title"] = "Iniciar Sesión";
@@ -16,6 +16,13 @@
         {
             <div style="background: rgba(0, 255, 136, 0.1); color: #00FF88; border: 1px solid #00FF88; padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center; font-weight: bold;">
                 @TempData["MensajeExito"]
+            </div>
+        }
+
+        @if (TempData["MensajeLogin"] != null)
+        {
+            <div style="background: rgba(0,212,255,0.1); color: #00D4FF; border: 1px solid #00D4FF; padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center; font-weight: bold;">
+                🛒 @TempData["MensajeLogin"]
             </div>
         }
 

@@ -27,6 +27,7 @@ builder.Services.AddRazorPages(options =>
 builder.Services.AddHttpClient<Respawn_Show_Razor.Services.ProductoService>();
 builder.Services.AddHttpClient<Respawn_Show_Razor.Services.PedidoService>();
 builder.Services.AddHttpClient<Respawn_Show_Razor.Pages.Auth.LoginModel>();
+builder.Services.AddHttpClient<Respawn_Show_Razor.Pages.Auth.RegistroModel>();
 
 // 4. Configuración de Cookies
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

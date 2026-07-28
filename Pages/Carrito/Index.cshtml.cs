@@ -81,6 +81,13 @@ namespace Respawn_Show_Razor.Pages.Carrito
         // 🚀 NUEVO: EL GRAN BOTÓN DE COMPRAR
         public async Task<IActionResult> OnPostProcesarCompraAsync()
         {
+            // Si no está logueado, redirigir al login
+            if (User.Identity == null || !User.Identity.IsAuthenticated)
+            {
+                TempData["MensajeLogin"] = "⚠️ Debes iniciar sesión para procesar tu compra. ¡Tu carrito se guardará!";
+                return RedirectToPage("/Auth/Login");
+            }
+
             var carrito = HttpContext.Session.Get<List<ItemCarrito>>("CarritoCompras") ?? new List<ItemCarrito>();
             if (!carrito.Any()) return RedirectToPage();
 

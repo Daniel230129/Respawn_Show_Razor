@@ -1,24 +1,940 @@
-﻿@page
+@page
 @model IndexModel
 @{
     ViewData["Title"] = "Inicio";
 }
 
-<div style="text-align: center; padding: 4rem 1rem;">
-    <h1 style="font-family: 'Orbitron', sans-serif; font-size: 3.5rem; font-weight: 900; background: linear-gradient(135deg, #00D4FF, #7B2FBE); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
-        Sube de Nivel.
-    </h1>
-    <p style="color: #A0ADB8; font-size: 1.2rem; max-width: 600px; margin: 1rem auto 2.5rem;">
-        Bienvenido a Respawn Shop, la tienda definitiva de videojuegos físicos y digitales. Explora nuestro catálogo y equipa tu inventario.
-    </p>
+<style>
+/* ===== HERO ===== */
+.hero {
+    position: relative;
+    min-height: 92vh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background: #060612;
+}
 
-    <div style="display: flex; gap: 15px; justify-content: center;">
-        <a asp-page="/Catalogo/Index" style="background: linear-gradient(135deg, #00D4FF, #7B2FBE); color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; font-family: 'Orbitron', sans-serif;">
-            VER CATÁLOGO 🎮
-        </a>
-        <!-- Este botón llama a la función JS -->
-        <button onclick="mostrarMensajeEasterEgg()" style="background: transparent; border: 1px solid #00D4FF; color: #00D4FF; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: bold;">
-            ¿Qué es esto?
-        </button>
+.hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 80% 60% at 60% 40%, rgba(0,212,255,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 20% 70%, rgba(123,47,190,0.18) 0%, transparent 55%),
+        radial-gradient(ellipse 40% 40% at 80% 80%, rgba(0,255,136,0.07) 0%, transparent 50%);
+}
+
+.hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+}
+
+.hero-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.particle {
+    position: absolute;
+    border-radius: 50%;
+    animation: floatUp linear infinite;
+    opacity: 0;
+}
+
+@@keyframes floatUp {
+    0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 0.6; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 4rem 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    width: 100%;
+}
+
+.hero-text { display: flex; flex-direction: column; gap: 1.5rem; }
+
+.hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: #00D4FF;
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    width: fit-content;
+}
+
+.hero-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 3.8rem;
+    font-weight: 900;
+    line-height: 1.05;
+    margin: 0;
+}
+
+.hero-title .line1 { color: #FFFFFF; display: block; }
+.hero-title .line2 {
+    display: block;
+    background: linear-gradient(135deg, #00D4FF 0%, #7B2FBE 60%, #00FF88 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero-desc {
+    color: #8892a4;
+    font-size: 1.1rem;
+    line-height: 1.7;
+    max-width: 480px;
+    margin: 0;
+}
+
+.hero-cta {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+}
+
+.btn-hero-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #00D4FF, #7B2FBE);
+    color: #fff;
+    padding: 15px 32px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: all 0.3s;
+    box-shadow: 0 4px 24px rgba(0,212,255,0.3);
+    letter-spacing: 1px;
+}
+.btn-hero-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 36px rgba(0,212,255,0.5);
+    color: #fff;
+}
+
+.btn-hero-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    color: #FFFFFF;
+    padding: 15px 32px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: all 0.3s;
+}
+.btn-hero-secondary:hover {
+    background: rgba(255,255,255,0.06);
+    border-color: rgba(255,255,255,0.4);
+    color: #fff;
+}
+
+.hero-stats {
+    display: flex;
+    gap: 2rem;
+    margin-top: 0.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255,255,255,0.07);
+}
+
+.stat-item { display: flex; flex-direction: column; gap: 2px; }
+.stat-value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: #00D4FF;
+}
+.stat-label { font-size: 0.75rem; color: #8892a4; text-transform: uppercase; letter-spacing: 1px; }
+
+/* Hero right panel */
+.hero-visual {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.hero-card-float {
+    background: rgba(17,17,40,0.8);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 16px;
+    padding: 1.2rem 1.5rem;
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: transform 0.3s ease;
+    animation: cardFloat 6s ease-in-out infinite;
+}
+
+.hero-card-float:nth-child(2) { animation-delay: 2s; margin-left: 1.5rem; }
+.hero-card-float:nth-child(3) { animation-delay: 4s; }
+
+@@keyframes cardFloat {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-8px); }
+}
+
+.hcf-icon { font-size: 2.2rem; flex-shrink: 0; }
+.hcf-info { display: flex; flex-direction: column; gap: 2px; }
+.hcf-title { font-weight: 700; font-size: 0.95rem; color: #fff; }
+.hcf-sub { font-size: 0.8rem; color: #8892a4; }
+.hcf-price {
+    margin-left: auto;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    color: #00FF88;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+/* ===== TRUST BAR ===== */
+.trust-bar {
+    background: rgba(17,17,40,0.6);
+    border-top: 1px solid #1e1e3f;
+    border-bottom: 1px solid #1e1e3f;
+    padding: 1.2rem 2rem;
+}
+.trust-bar-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+.trust-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #A0ADB8;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+.trust-item span:first-child { font-size: 1.4rem; }
+
+/* ===== CATEGORIES ===== */
+.section { max-width: 1200px; margin: 0 auto; padding: 5rem 2rem; }
+.section-label {
+    font-size: 0.75rem;
+    color: #00D4FF;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+}
+.section-heading {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2rem;
+    font-weight: 900;
+    color: #FFFFFF;
+    margin: 0 0 2.5rem 0;
+}
+
+.categories-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.cat-card {
+    border-radius: 16px;
+    padding: 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    border: 1px solid transparent;
+    position: relative;
+    overflow: hidden;
+}
+.cat-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+    background: white;
+}
+.cat-card:hover::after { opacity: 0.05; }
+.cat-card:hover { transform: translateY(-8px); }
+
+.cat-card.juegos {
+    background: linear-gradient(145deg, #0a1628, #0d2951);
+    border-color: rgba(0,212,255,0.15);
+    box-shadow: 0 4px 20px rgba(0,212,255,0.08);
+}
+.cat-card.juegos:hover { box-shadow: 0 14px 40px rgba(0,212,255,0.3); border-color: rgba(0,212,255,0.4); }
+
+.cat-card.consolas {
+    background: linear-gradient(145deg, #1a0a28, #2d1a4a);
+    border-color: rgba(123,47,190,0.15);
+    box-shadow: 0 4px 20px rgba(123,47,190,0.08);
+}
+.cat-card.consolas:hover { box-shadow: 0 14px 40px rgba(123,47,190,0.3); border-color: rgba(123,47,190,0.4); }
+
+.cat-card.accesorios {
+    background: linear-gradient(145deg, #0a1f0a, #0d3318);
+    border-color: rgba(0,255,136,0.15);
+    box-shadow: 0 4px 20px rgba(0,255,136,0.08);
+}
+.cat-card.accesorios:hover { box-shadow: 0 14px 40px rgba(0,255,136,0.3); border-color: rgba(0,255,136,0.4); }
+
+.cat-card.funkos {
+    background: linear-gradient(145deg, #280a1a, #4a0d28);
+    border-color: rgba(255,0,110,0.15);
+    box-shadow: 0 4px 20px rgba(255,0,110,0.08);
+}
+.cat-card.funkos:hover { box-shadow: 0 14px 40px rgba(255,0,110,0.3); border-color: rgba(255,0,110,0.4); }
+
+.cat-icon { font-size: 3rem; line-height: 1; }
+.cat-name {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #FFFFFF;
+    letter-spacing: 1px;
+    text-align: center;
+}
+.cat-count { font-size: 0.75rem; color: #8892a4; }
+
+/* ===== FEATURED PRODUCTS ===== */
+.featured-bg {
+    background: linear-gradient(180deg, #060612 0%, #090918 50%, #060612 100%);
+    padding: 2rem 0 5rem;
+}
+
+.featured-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.feat-card {
+    background: linear-gradient(145deg, #111128, #0d0d24);
+    border: 1px solid #1e1e3f;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+}
+.feat-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(0,212,255,0.4);
+    box-shadow: 0 16px 48px rgba(0,212,255,0.12);
+    color: inherit;
+}
+
+.feat-card-img-wrap {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+    background: #0a0a1a;
+}
+.feat-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+.feat-card:hover .feat-card-img { transform: scale(1.06); }
+
+.feat-card-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(0,212,255,0.15);
+    border: 1px solid rgba(0,212,255,0.4);
+    color: #00D4FF;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.feat-card-digital {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(123,47,190,0.2);
+    border: 1px solid rgba(123,47,190,0.4);
+    color: #a855f7;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.65rem;
+    font-weight: 700;
+}
+
+.feat-card-body {
+    padding: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+
+.feat-card-cat {
+    font-size: 0.7rem;
+    color: #00D4FF;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.feat-card-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin: 0;
+    line-height: 1.35;
+}
+
+.feat-card-stock {
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+.stock-ok { color: #00FF88; }
+.stock-low { color: #FFD700; }
+
+.feat-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 0.5rem;
+    border-top: 1px solid #1e1e3f;
+}
+
+.feat-card-price {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 900;
+    color: #00D4FF;
+}
+
+.feat-card-btn {
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: #00D4FF;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+}
+.feat-card-btn:hover {
+    background: #00D4FF;
+    color: #000;
+}
+
+/* ===== PROMO BANNER ===== */
+.promo-banner {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #0d0020 0%, #1a0035 30%, #2d0a50 60%, #0a001a 100%);
+    padding: 5rem 2rem;
+    text-align: center;
+    border-top: 1px solid rgba(123,47,190,0.3);
+    border-bottom: 1px solid rgba(123,47,190,0.3);
+}
+.promo-banner::before {
+    content: '🎮';
+    position: absolute;
+    font-size: 22rem;
+    opacity: 0.03;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+.promo-glow {
+    position: absolute;
+    width: 600px;
+    height: 300px;
+    border-radius: 50%;
+    background: rgba(123,47,190,0.15);
+    filter: blur(80px);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+.promo-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 700px;
+    margin: 0 auto;
+}
+.promo-eyebrow {
+    display: inline-block;
+    background: rgba(255,215,0,0.15);
+    border: 1px solid rgba(255,215,0,0.3);
+    color: #FFD700;
+    padding: 6px 18px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+}
+.promo-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.8rem;
+    font-weight: 900;
+    color: #FFFFFF;
+    margin: 0 0 1rem;
+    line-height: 1.1;
+}
+.promo-desc {
+    color: rgba(255,255,255,0.65);
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+    line-height: 1.6;
+}
+.btn-promo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #7B2FBE, #4a1c73);
+    color: #fff;
+    padding: 16px 40px;
+    border-radius: 50px;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 800;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: all 0.3s;
+    box-shadow: 0 6px 30px rgba(123,47,190,0.4);
+}
+.btn-promo:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 50px rgba(123,47,190,0.6);
+    color: #fff;
+}
+
+/* ===== WHY US ===== */
+.why-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+.why-card {
+    background: rgba(17,17,40,0.6);
+    border: 1px solid #1e1e3f;
+    border-radius: 16px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+.why-card:hover {
+    border-color: rgba(0,212,255,0.3);
+    transform: translateY(-4px);
+    background: rgba(17,17,40,0.9);
+}
+.why-icon { font-size: 2.5rem; margin-bottom: 1rem; display: block; }
+.why-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin-bottom: 0.5rem;
+}
+.why-desc { font-size: 0.82rem; color: #8892a4; line-height: 1.5; }
+
+/* ===== EASTER EGG BTN ===== */
+.easter-btn {
+    background: transparent;
+    border: 1px solid rgba(0,212,255,0.3);
+    color: #00D4FF;
+    padding: 8px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+}
+.easter-btn:hover {
+    background: rgba(0,212,255,0.1);
+    border-color: #00D4FF;
+}
+
+/* ===== RESPONSIVE ===== */
+@@media (max-width: 1024px) {
+    .hero-content { grid-template-columns: 1fr; gap: 3rem; }
+    .hero-title { font-size: 2.8rem; }
+    .hero-visual { display: none; }
+    .categories-grid { grid-template-columns: repeat(2, 1fr); }
+    .featured-grid { grid-template-columns: repeat(2, 1fr); }
+    .why-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@@media (max-width: 640px) {
+    .hero-title { font-size: 2rem; }
+    .categories-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .featured-grid { grid-template-columns: 1fr; }
+    .why-grid { grid-template-columns: 1fr; }
+    .promo-title { font-size: 1.8rem; }
+    .hero-stats { gap: 1.2rem; }
+    .trust-bar-inner { justify-content: flex-start; gap: 1.5rem; }
+}
+</style>
+
+<!-- ====================================================
+     HERO ARCADE (MATRIX EMOJI RAIN CANVAS)
+===================================================== -->
+<section class="hero" style="position: relative; min-height: 85vh; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #000000; border-bottom: 3px solid #FF00FF; box-shadow: 0 0 30px rgba(255,0,255,0.4);">
+    <!-- Canvas Matrix Lluvia de Emojis -->
+    <canvas id="matrixCanvas" style="position: absolute; inset: 0; z-index: 1; opacity: 0.45; pointer-events: none; width: 100%; height: 100%;"></canvas>
+
+    <div class="hero-content" style="position: relative; z-index: 2; max-width: 1100px; margin: 0 auto; padding: 4rem 2rem; text-align: center; width: 100%;">
+        <div style="display: inline-block; background: rgba(0, 255, 0, 0.1); border: 2px solid #00FF00; color: #00FF00; padding: 8px 20px; font-family: 'Press Start 2P', cursive; font-size: 0.75rem; text-shadow: 0 0 8px #00FF00; margin-bottom: 2rem; box-shadow: 0 0 10px #00FF00;">
+            👾 ARCADE EDITION 2026 👾
+        </div>
+
+        <h1 class="hero-title-arcade" style="font-family: 'Press Start 2P', cursive !important; font-size: 2.8rem; line-height: 1.4; animation: colorLoop 3s infinite; margin: 1rem 0;">
+            RESPAWN ARCADE
+        </h1>
+
+        <p style="color: #00FF00; font-family: 'Press Start 2P', cursive; font-size: 0.85rem; line-height: 1.8; max-width: 700px; margin: 1.5rem auto; text-shadow: 0 0 5px #00FF00;">
+            EL TEMPLO RETRO-FUTURISTA DEL GAMING. VIDEOJUEGOS FÍSICOS, DIGITALES Y CONSOLAS EN TECNOLOGÍA NEÓN.
+        </p>
+
+        <!-- Contador animado de productos disponibles -->
+        <div style="margin: 2.5rem auto; padding: 18px 30px; border: 2px dashed #0077FF; background: rgba(0,0,0,0.85); display: inline-block; box-shadow: 0 0 20px rgba(0, 119, 255, 0.3);">
+            <span style="color: #00FF00; font-family: 'Press Start 2P', cursive; font-size: 0.8rem; text-shadow: 0 0 5px #00FF00;">
+                🕹️ PRODUCTOS EN SISTEMA: <span id="productCounter" style="color: #0077FF; font-size: 1.4rem; text-shadow: 0 0 10px #0077FF; margin-left: 10px;">0</span>
+            </span>
+        </div>
+
+        <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem;">
+            <a asp-page="/Catalogo/Index" class="btn-hero-primary" style="font-size: 0.85rem !important; padding: 16px 36px !important;">
+                ⚡ EXPLORAR CATÁLOGO
+            </a>
+            <a href="#featured-section" class="btn" style="background: #000000 !important; color: #FF00FF !important; border: 2px solid #FF00FF !important; font-size: 0.85rem !important; padding: 16px 36px !important; box-shadow: 0 0 15px rgba(255,0,255,0.4) !important;">
+                🔥 TRENDING
+            </a>
+        </div>
+    </div>
+</section>
+
+<style>
+@@keyframes colorLoop {
+    0%   { color: #0077FF; text-shadow: 0 0 20px #0077FF, 0 0 40px #0077FF; }
+    33%  { color: #FF00FF; text-shadow: 0 0 20px #FF00FF, 0 0 40px #FF00FF; }
+    66%  { color: #39FF14; text-shadow: 0 0 20px #39FF14, 0 0 40px #39FF14; }
+    100% { color: #0077FF; text-shadow: 0 0 20px #0077FF, 0 0 40px #0077FF; }
+}
+</style>
+
+<!-- ====================================================
+     TRUST BAR
+===================================================== -->
+<div class="trust-bar">
+    <div class="trust-bar-inner">
+        <div class="trust-item">
+            <span>🚀</span>
+            <span>Envío gratis desde $50</span>
+        </div>
+        <div class="trust-item">
+            <span>🔒</span>
+            <span>Pago 100% seguro</span>
+        </div>
+        <div class="trust-item">
+            <span>📦</span>
+            <span>Devolución en 30 días</span>
+        </div>
+        <div class="trust-item">
+            <span>🎧</span>
+            <span>Soporte 24/7</span>
+        </div>
+        <div class="trust-item">
+            <span>✅</span>
+            <span>Productos originales</span>
+        </div>
     </div>
 </div>
+
+<!-- ====================================================
+     CATEGORÍAS
+===================================================== -->
+<section class="section">
+    <p class="section-label">Navegar por</p>
+    <h2 class="section-heading">Categorías Principales</h2>
+    <div class="categories-grid">
+        <a asp-page="/Catalogo/Index" asp-route-categoria="Juegos" class="cat-card juegos">
+            <span class="cat-icon">🕹️</span>
+            <span class="cat-name">Videojuegos</span>
+            <span class="cat-count">Físico & Digital</span>
+        </a>
+        <a asp-page="/Catalogo/Index" asp-route-categoria="Consolas" class="cat-card consolas">
+            <span class="cat-icon">🎮</span>
+            <span class="cat-name">Consolas</span>
+            <span class="cat-count">PS5, Xbox, Switch</span>
+        </a>
+        <a asp-page="/Catalogo/Index" asp-route-categoria="Controles" class="cat-card accesorios">
+            <span class="cat-icon">🕹</span>
+            <span class="cat-name">Controles</span>
+            <span class="cat-count">Pro & Wireless</span>
+        </a>
+        <a asp-page="/Catalogo/Index" asp-route-categoria="Funko Pops" class="cat-card funkos">
+            <span class="cat-icon">🧸</span>
+            <span class="cat-name">Funko Pops</span>
+            <span class="cat-count">Ediciones limitadas</span>
+        </a>
+    </div>
+</section>
+
+<!-- ====================================================
+     PRODUCTOS DESTACADOS (desde la API)
+===================================================== -->
+<div class="featured-bg">
+    <div class="section" style="padding-top: 1rem;">
+        <p class="section-label">🔥 Trending</p>
+        <h2 class="section-heading">Productos Destacados</h2>
+
+        @if (!Model.ProductosDestacados.Any())
+        {
+            <div style="text-align:center; color:#8892a4; padding: 3rem;">
+                <span style="font-size:3rem;">🎮</span>
+                <p style="margin-top:1rem;">Cargando productos...</p>
+            </div>
+        }
+        else
+        {
+            <div class="featured-grid">
+                @foreach (var p in Model.ProductosDestacados)
+                {
+                    <a asp-page="/Catalogo/Detalle" asp-route-id="@p.Id" class="feat-card">
+                        <div class="feat-card-img-wrap">
+                            <img class="feat-card-img"
+                                 src="@(p.Imagenes != null && p.Imagenes.Any() ? p.Imagenes[0].Url : "https://placehold.co/600x400/111128/00D4FF?text=Respawn+Shop")"
+                                 alt="@p.Nombre"
+                                 onerror="this.src='https://placehold.co/600x400/111128/00D4FF?text=Respawn+Shop'" />
+                            <span class="feat-card-badge">DESTACADO</span>
+                            @if (p.EsDigital)
+                            {
+                                <span class="feat-card-digital">DIGITAL</span>
+                            }
+                        </div>
+                        <div class="feat-card-body">
+                            <span class="feat-card-cat">@(p.Categoria?.Nombre ?? "General")</span>
+                            <h3 class="feat-card-title">@p.Nombre</h3>
+                            <span class="feat-card-stock @(p.Stock < 5 ? "stock-low" : "stock-ok")">
+                                @(p.Stock < 5 ? $"⚠️ Últimas {p.Stock} unidades" : $"✓ En stock · {p.Stock} uds.")
+                            </span>
+                            <div class="feat-card-footer">
+                                <span class="feat-card-price">$@p.Precio.ToString("0.00")</span>
+                                <button class="feat-card-btn" onclick="event.preventDefault()">🛒 Agregar</button>
+                            </div>
+                        </div>
+                    </a>
+                }
+            </div>
+
+            <div style="text-align: center; margin-top: 2.5rem;">
+                <a asp-page="/Catalogo/Index" class="btn-hero-primary">
+                    Ver todo el catálogo →
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- ====================================================
+     PROMO BANNER — OFERTAS FLASH FUNCIONAL
+===================================================== -->
+<section class="promo-banner">
+    <div class="promo-glow"></div>
+    <div class="promo-inner">
+        <div class="promo-eyebrow">🔥 OFERTA POR TIEMPO LIMITADO</div>
+        <h2 class="promo-title">¿Buscas el mejor precio?</h2>
+        <p class="promo-desc">
+            Descubre nuestras ofertas exclusivas en títulos seleccionados.
+            Juegos físicos y digitales con hasta 40% de descuento.
+        </p>
+        <button onclick="toggleOfertas()" class="btn-promo" id="btnOfertas">
+            ⚡ VER OFERTAS FLASH
+        </button>
+    </div>
+
+    <!-- Grid de ofertas (oculto por defecto) -->
+    <div id="ofertasGrid" style="display:none; max-width:1100px; margin: 3rem auto 0; padding: 0 1.5rem;">
+        <div style="display: grid; grid-template-columns: repeat(3,1fr); gap: 20px;">
+            @foreach (var p in Model.ProductosDestacados.Take(3))
+            {
+                var precioOriginal = Math.Round(p.Precio * 1.40m, 2);
+                <a asp-page="/Catalogo/Detalle" asp-route-id="@p.Id" style="text-decoration:none;">
+                    <div style="background: rgba(10,0,26,0.7); border: 1px solid rgba(255,0,110,0.4); border-radius: 16px; overflow:hidden; transition: all 0.3s; backdrop-filter: blur(8px);" onmouseover="this.style.transform='translateY(-6px)';this.style.boxShadow='0 16px 48px rgba(255,0,110,0.25)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+                        <div style="position:relative; height:180px; overflow:hidden; background:#0a0a1a;">
+                            <img src="@(p.Imagenes != null && p.Imagenes.Any() ? p.Imagenes[0].Url : "https://placehold.co/600x400/0a0a1a/FF006E?text=Oferta")"
+                                 onerror="this.src='https://placehold.co/600x400/0a0a1a/FF006E?text=Oferta'"
+                                 alt="@p.Nombre"
+                                 style="width:100%; height:100%; object-fit:cover;" />
+                            <span style="position:absolute; top:10px; left:10px; background:#FF006E; color:#fff; padding:5px 12px; border-radius:6px; font-size:0.75rem; font-weight:900; letter-spacing:1px;">-40% FLASH</span>
+                        </div>
+                        <div style="padding:1.2rem; display:flex; flex-direction:column; gap:8px;">
+                            <span style="font-size:0.7rem; color:#FF006E; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;">@(p.Categoria?.Nombre ?? "Oferta")</span>
+                            <h3 style="font-family:'Orbitron',sans-serif; font-size:0.88rem; font-weight:700; color:#fff; margin:0; line-height:1.3;">@p.Nombre</h3>
+                            <div style="display:flex; align-items:center; gap:10px; margin-top:4px;">
+                                <span style="font-family:'Orbitron',sans-serif; font-size:1.4rem; font-weight:900; color:#FF006E;">$@p.Precio.ToString("0.00")</span>
+                                <span style="font-size:0.85rem; color:#8892a4; text-decoration:line-through;">$@precioOriginal.ToString("0.00")</span>
+                            </div>
+                            <div style="background:rgba(255,0,110,0.1); border:1px solid rgba(255,0,110,0.3); color:#FF006E; text-align:center; padding:10px; border-radius:8px; font-weight:700; font-size:0.85rem; margin-top:4px;">
+                                🛒 Ver Producto
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+<script>
+function toggleOfertas() {
+    var grid = document.getElementById('ofertasGrid');
+    var btn  = document.getElementById('btnOfertas');
+    if (grid.style.display === 'none') {
+        grid.style.display = 'block';
+        btn.textContent = '✕ Ocultar Ofertas';
+        btn.style.background = 'rgba(255,0,110,0.3)';
+    } else {
+        grid.style.display = 'none';
+        btn.innerHTML = '⚡ VER OFERTAS FLASH';
+        btn.style.background = '';
+    }
+}
+</script>
+
+<!-- ====================================================
+     ¿POR QUÉ NOSOTROS?
+===================================================== -->
+<section class="section">
+    <p class="section-label">Nuestra diferencia</p>
+    <h2 class="section-heading">¿Por Qué Respawn Shop?</h2>
+    <div class="why-grid">
+        <div class="why-card">
+            <span class="why-icon">🏆</span>
+            <div class="why-title">CALIDAD GARANTIZADA</div>
+            <p class="why-desc">Todos nuestros productos son originales y provienen de distribuidores certificados.</p>
+        </div>
+        <div class="why-card">
+            <span class="why-icon">⚡</span>
+            <div class="why-title">ENTREGA RÁPIDA</div>
+            <p class="why-desc">Envíos en 24-48 horas. Recibe tus juegos antes que nadie y empieza a jugar.</p>
+        </div>
+        <div class="why-card">
+            <span class="why-icon">💰</span>
+            <div class="why-title">MEJOR PRECIO</div>
+            <p class="why-desc">Comparamos precios constantemente para ofrecerte las mejores ofertas del mercado.</p>
+        </div>
+        <div class="why-card">
+            <span class="why-icon">🎧</span>
+            <div class="why-title">SOPORTE GAMER</div>
+            <p class="why-desc">Equipo de soporte especializado en gaming disponible 24/7 para ayudarte.</p>
+        </div>
+    </div>
+</section>
+
+<script>
+// --- LLUVIA DE EMOJIS MATRIX ARCADE ---
+document.addEventListener('DOMContentLoaded', () => {
+    const canvas = document.getElementById('matrixCanvas');
+    if (canvas) {
+        const ctx = canvas.getContext('2d');
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.offsetWidth || window.innerWidth;
+            canvas.height = canvas.parentElement.offsetHeight || 600;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const chars = '🕹️🎮👾🪙⚡🚀💎⭐🏆🎲🎯01RESPAWNX'.split('');
+        const fontSize = 22;
+        const columns = Math.floor(canvas.width / fontSize);
+        const drops = [];
+        for (let i = 0; i < columns; i++) {
+            drops[i] = Math.floor(Math.random() * -100);
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                const colors = ['#0077FF', '#FF00FF', '#0055CC', '#39FF14', '#0099FF'];
+                ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
+                ctx.font = fontSize + 'px "Press Start 2P", monospace';
+
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 60);
+    }
+
+    // --- ANIMACIÓN DE CONTADOR DE PRODUCTOS DESDE 0 ---
+    const counterEl = document.getElementById('productCounter');
+    if (counterEl) {
+        const target = 524; // Cantidad en sistema
+        let current = 0;
+        const increment = Math.ceil(target / 45);
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                current = target;
+                clearInterval(timer);
+            }
+            counterEl.textContent = current;
+        }, 35);
+    }
+});
+</script>

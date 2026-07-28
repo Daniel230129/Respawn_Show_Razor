@@ -1,54 +1,336 @@
-﻿@page
+@page
 @model Respawn_Show_Razor.Pages.Catalogo.IndexModel
 @{
     ViewData["Title"] = "Catálogo";
 }
 
-<div class="container">
-    <h1 style="font-family: 'Orbitron', sans-serif; color: #FFFFFF; margin-bottom: 2rem; border-bottom: 2px solid #00D4FF; padding-bottom: 10px; display: inline-block;">
-        🎮 Nuestro Catálogo
-    </h1>
+<style>
+/* ===== ANIMACIÓN AÑADIDO (FLY TO CART) ===== */
+.cart-fly {
+    position: fixed;
+    width: 36px;
+    height: 36px;
+    border-radius: 0 !important;
+    background: #0077FF;
+    color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    z-index: 9999;
+    pointer-events: none;
+    box-shadow: 0 0 20px #0077FF;
+    transition: none;
+}
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 25px;">
+@@keyframes flyToCart {
+    0%   { transform: scale(1); opacity: 1; }
+    60%  { transform: scale(0.6); opacity: 0.9; }
+    100% { transform: scale(0.2); opacity: 0; }
+}
 
-        @foreach (var p in Model.Productos)
-        {
-            <div style="background: #111128; border: 1px solid #1e1e3f; border-radius: 16px; padding: 16px; transition: transform 0.3s ease;">
+/* Toast notificación arcade */
+.cart-toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: #000000;
+    border: 2px solid #39FF14;
+    border-radius: 0 !important;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 9998;
+    box-shadow: 0 0 20px rgba(57,255,20,0.5);
+    transform: translateX(120%);
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    max-width: 320px;
+    font-family: 'Press Start 2P', cursive;
+}
+.cart-toast.show { transform: translateX(0); }
+.cart-toast-icon { font-size: 1.5rem; }
+.cart-toast-text { display: flex; flex-direction: column; gap: 5px; }
+.cart-toast-title { color: #39FF14; font-weight: 700; font-size: 0.75rem; }
+.cart-toast-sub { color: #00FF00; font-size: 0.65rem; }
 
-                <img src="@(p.Imagenes?.FirstOrDefault()?.Url ?? "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Crect width='200' height='200' fill='%231e1e3f'/%3E%3Ctext x='50%25' y='50%25' font-size='50' text-anchor='middle' dy='.3em'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E")"
-                     alt="@p.Nombre" style="width: 100%; border-radius: 12px; margin-bottom: 15px; aspect-ratio: 1/1; object-fit: cover;" />
+/* Filtros Arcade */
+.filters-bar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 2rem 0;
+    align-items: center;
+}
+.filter-btn {
+    background: #000000;
+    border: 2px solid #00FF00;
+    color: #00FF00;
+    padding: 10px 18px;
+    border-radius: 0 !important;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'Press Start 2P', cursive;
+    text-transform: uppercase;
+}
+.filter-btn:hover, .filter-btn.active {
+    background: #0077FF !important;
+    border-color: #0077FF !important;
+    color: #000000 !important;
+    box-shadow: 0 0 15px #0077FF;
+    transform: translate(-2px, -2px);
+}
+.filter-count {
+    color: #39FF14;
+    font-size: 0.7rem;
+    margin-left: auto;
+    font-family: 'Press Start 2P', cursive;
+    text-shadow: 0 0 5px #39FF14;
+}
 
-                <h3 style="color: #FFFFFF; font-size: 1.1rem; margin: 0 0 5px 0; font-family: 'Inter', sans-serif;">@p.Nombre</h3>
+/* Header Catálogo Arcade */
+.cat-header {
+    background: #000000;
+    border-bottom: 3px solid #FF00FF;
+    padding: 3rem 0 2rem;
+    margin: -2rem -2rem 0;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 0 20px rgba(255,0,255,0.4);
+}
+.cat-header-title {
+    font-family: 'Press Start 2P', cursive !important;
+    font-size: 2.2rem !important;
+    color: #0077FF !important;
+    text-shadow: 0 0 15px #0077FF, 0 0 30px #0055CC;
+    margin: 0 0 1rem;
+}
+.cat-header-sub {
+    color: #00FF00 !important;
+    font-size: 0.75rem;
+    font-family: 'Press Start 2P', cursive !important;
+    text-shadow: 0 0 5px #00FF00;
+}
+</style>
 
-                <span style="font-size: 0.75rem; background: rgba(123,47,190,0.2); color: #B07EFF; padding: 3px 8px; border-radius: 4px;">
-                    @(p.EsDigital ? "💿 DIGITAL" : "🗃️ FÍSICO")
-                </span>
-
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
-                    <span style="color: #00FF88; font-weight: 900; font-size: 1.3rem; font-family: 'Orbitron', sans-serif;">
-                        $@p.Precio.ToString("0.00")
-                    </span>
-
-                    @if (p.Stock <= 0)
-                    {
-                        <span style="background: #FF006E; color: white; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: bold;">AGOTADO</span>
-                    }
-                    else
-                    {
-                        <span style="color: #00D4FF; font-size: 0.85rem; border: 1px solid #00D4FF; padding: 4px 8px; border-radius: 6px;">
-                            Stock: @p.Stock
-                        </span>
-                    }
-                </div>
-
-                <!-- 🚀 NUEVO BOTÓN DE ENLACE A DETALLES -->
-                <div style="margin-top: 15px;">
-                    <a asp-page="/Catalogo/Detalles" asp-route-id="@p.Id" style="display: block; text-align: center; background: linear-gradient(135deg, #00D4FF, #0077ff); color: #000; text-decoration: none; padding: 10px; border-radius: 8px; font-weight: bold; font-family: 'Orbitron', sans-serif; transition: opacity 0.2s;">
-                        VER DETALLES 👁️
-                    </a>
-                </div>
-
-            </div>
-        }
+<!-- Toast de confirmación -->
+<div class="cart-toast" id="cartToast">
+    <span class="cart-toast-icon">🪙</span>
+    <div class="cart-toast-text">
+        <span class="cart-toast-title">+1 VIDA EN CARRITO</span>
+        <span class="cart-toast-sub" id="toastProductName">Producto agregado</span>
     </div>
 </div>
+
+<!-- Header del catálogo -->
+<div class="cat-header">
+    <h1 class="cat-header-title">🕹️ CATÁLOGO NEÓN</h1>
+    <p class="cat-header-sub">@Model.Productos.Count PRODUCTOS DISPONIBLES · SELECT YOUR GAME</p>
+</div>
+
+<div class="container" style="padding-top: 1.5rem;">
+
+    <!-- Filtros -->
+    <div class="filters-bar">
+        <button class="filter-btn active" onclick="filtrar(this, 'todos')">ALL GAMES</button>
+        <button class="filter-btn" onclick="filtrar(this, 'digital')">💿 DIGITAL</button>
+        <button class="filter-btn" onclick="filtrar(this, 'fisico')">🗃️ FÍSICO</button>
+        <button class="filter-btn" onclick="filtrar(this, 'stock')">✅ EN STOCK</button>
+        <span class="filter-count" id="filterCount">TOTAL: @Model.Productos.Count ITEMS</span>
+    </div>
+
+
+    <!-- Grid de productos -->
+    @if (!Model.Productos.Any())
+    {
+        <div class="empty-state">
+            <div class="empty-state-icon">🎮</div>
+            <div class="empty-state-title">No hay productos disponibles</div>
+            <p>Vuelve pronto, estamos actualizando el inventario.</p>
+        </div>
+    }
+    else
+    {
+        <div class="catalog-grid" id="catalogGrid">
+            @foreach (var p in Model.Productos)
+            {
+                var imgUrl = p.Imagenes?.FirstOrDefault()?.Url ?? "";
+                var esDigital = p.EsDigital;
+                var agotado = p.Stock <= 0;
+                var stockBajo = p.Stock > 0 && p.Stock < 5;
+
+                <div class="prod-card"
+                     data-tipo="@(esDigital ? "digital" : "fisico")"
+                     data-stock="@(agotado ? "agotado" : "disponible")">
+
+                    <!-- Imagen -->
+                    <div class="prod-card-img-wrap">
+                        <img class="prod-card-img"
+                             src="@(string.IsNullOrEmpty(imgUrl) ? "https://placehold.co/480x480/0a0a1a/00D4FF?text=🎮" : imgUrl)"
+                             onerror="this.src='https://placehold.co/480x480/0a0a1a/00D4FF?text=🎮'"
+                             alt="@p.Nombre" />
+
+                        <!-- Badge tipo -->
+                        <span class="prod-badge @(esDigital ? "badge-digital" : "badge-fisico")">
+                            @(esDigital ? "💿 Digital" : "🗃️ Físico")
+                        </span>
+
+                        @if (agotado)
+                        {
+                            <span class="badge-agotado">AGOTADO</span>
+                        }
+                    </div>
+
+                    <!-- Cuerpo -->
+                    <div class="prod-card-body">
+                        <span class="prod-card-cat">@(p.Categoria?.Nombre ?? "General")</span>
+                        <h3 class="prod-card-title">@p.Nombre</h3>
+
+                        <div class="prod-card-footer">
+                            <span class="prod-card-price">$@p.Precio.ToString("0.00")</span>
+                            @if (!agotado)
+                            {
+                                <span class="prod-card-stock @(stockBajo ? "stock-low" : "stock-ok")">
+                                    @(stockBajo ? $"⚠️ {p.Stock} uds." : $"✓ {p.Stock} uds.")
+                                </span>
+                            }
+                        </div>
+
+                        <!-- Botones -->
+                        <div class="prod-card-actions">
+                            @if (!agotado)
+                            {
+                                <button class="btn-add-cart"
+                                        onclick="agregarAlCarrito(this, @p.Id, '@Html.Raw(p.Nombre?.Replace("'","\'"))', @p.Precio.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture), '@Html.Raw(imgUrl)')">
+                                    🛒 AGREGAR
+                                </button>
+                            }
+                            else
+                            {
+                                <button class="btn-add-cart" disabled>AGOTADO</button>
+                            }
+                            <a asp-page="/Catalogo/Detalles" asp-route-id="@p.Id" class="btn-detail" title="Ver detalles">👁️ DETALLES</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+<script>
+// ===== AGREGAR AL CARRITO CON ANIMACIÓN =====
+async function agregarAlCarrito(btn, id, nombre, precio, imgUrl) {
+    if (btn.disabled) return;
+
+    // Animación del elemento volando al carrito
+    const rect = btn.getBoundingClientRect();
+    const flyEl = document.createElement('div');
+    flyEl.className = 'cart-fly';
+    flyEl.textContent = '🛒';
+    flyEl.style.left = rect.left + rect.width / 2 - 18 + 'px';
+    flyEl.style.top  = rect.top  + rect.height / 2 - 18 + 'px';
+    document.body.appendChild(flyEl);
+
+    // Destino: ícono de carrito en navbar
+    const cartNav = document.querySelector('.nav-link-cart') || document.querySelector('[href*="Carrito"]');
+    const destX = cartNav ? cartNav.getBoundingClientRect().left : window.innerWidth - 60;
+    const destY = cartNav ? cartNav.getBoundingClientRect().top  : 30;
+
+    flyEl.animate([
+        { left: flyEl.style.left, top: flyEl.style.top, transform: 'scale(1)', opacity: 1 },
+        { left: destX + 'px',     top: destY + 'px',    transform: 'scale(0.3)', opacity: 0 }
+    ], { duration: 700, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)' }).onfinish = () => flyEl.remove();
+
+    // Cambiar estado del botón
+    btn.classList.add('added');
+    btn.innerHTML = '✅ ¡AÑADIDO!';
+    btn.disabled = true;
+
+    // Enviar al servidor via fetch
+    const formData = new FormData();
+    formData.append('productoId', id);
+    formData.append('nombre',     nombre);
+    formData.append('precio',     precio);
+    formData.append('urlImagen',  imgUrl);
+
+    try {
+        const resp = await fetch('?handler=AgregarAlCarrito', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (!resp.ok) {
+            console.error('Error al agregar al carrito:', resp.status, await resp.text());
+            return;
+        }
+
+        const data = await resp.json();
+
+        if (data.success) {
+            // Actualizar badge del carrito en el navbar
+            const badge = document.querySelector('.cart-badge');
+            if (badge) {
+                badge.textContent = data.total;
+                badge.style.animation = 'none';
+                badge.offsetHeight; // reflow
+                badge.style.animation = 'cartBadgePop 0.4s ease';
+            } else {
+                // Si no hay badge, añadirlo
+                const cartLink = document.querySelector('.nav-link-cart');
+                if (cartLink) {
+                    const newBadge = document.createElement('span');
+                    newBadge.className = 'cart-badge';
+                    newBadge.textContent = data.total;
+                    cartLink.appendChild(newBadge);
+                }
+            }
+        }
+    } catch(e) { console.error(e); }
+
+    // Mostrar toast
+    document.getElementById('toastProductName').textContent = nombre;
+    const toast = document.getElementById('cartToast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+
+    // Restaurar botón después de 2.5s
+    setTimeout(() => {
+        btn.classList.remove('added');
+        btn.innerHTML = '🛒 AGREGAR';
+        btn.disabled = false;
+    }, 2500);
+}
+
+// ===== FILTROS =====
+function filtrar(btn, tipo) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const cards = document.querySelectorAll('.prod-card');
+    let visible = 0;
+    cards.forEach(card => {
+        let show = false;
+        if (tipo === 'todos')   show = true;
+        if (tipo === 'digital') show = card.dataset.tipo === 'digital';
+        if (tipo === 'fisico')  show = card.dataset.tipo === 'fisico';
+        if (tipo === 'stock')   show = card.dataset.stock === 'disponible';
+
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+    });
+    document.getElementById('filterCount').textContent = `Mostrando ${visible} productos`;
+}
+</script>
+
+<style>
+@@keyframes cartBadgePop {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.5); }
+    100% { transform: scale(1); }
+}
+</style>
+}
