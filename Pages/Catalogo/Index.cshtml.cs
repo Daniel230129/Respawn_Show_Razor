@@ -2,10 +2,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Respawn_Show_Razor.Models;
 using Respawn_Show_Razor.Services;
+using System.Globalization;
 
 namespace Respawn_Show_Razor.Pages.Catalogo
 {
-    [IgnoreAntiforgeryToken]  // Permite llamadas AJAX sin token en este handler
+    [IgnoreAntiforgeryToken]
     public class IndexModel : PageModel
     {
         private readonly ProductoService _productoService;
@@ -22,12 +23,14 @@ namespace Respawn_Show_Razor.Pages.Catalogo
             Productos = await _productoService.GetProductosAsync();
         }
 
-        // Handler para agregar al carrito desde el catálogo
-        public IActionResult OnPostAgregarAlCarrito(int productoId, string nombre, decimal precio, string urlImagen)
+        public IActionResult OnPostAgregarAlCarrito(int productoId, string nombre, string precio, string urlImagen)
         {
+            if (!decimal.TryParse(precio, NumberStyles.Any, CultureInfo.InvariantCulture, out decimal precioDecimal))
+                return new JsonResult(new { success = false, mensaje = "Precio inválido" });
+
             var carrito = HttpContext.Session.Get<List<ItemCarrito>>("CarritoCompras") ?? new List<ItemCarrito>();
 
-            var itemExistente = carrito.FirstOrDefault(i => i.ProductoId == productoId);
+            var itemExistente = carrito.FirstOrDefault(i => i.ProductoId == productoId && !i.EsOferta);
             if (itemExistente != null)
             {
                 itemExistente.Cantidad++;
@@ -38,15 +41,15 @@ namespace Respawn_Show_Razor.Pages.Catalogo
                 {
                     ProductoId = productoId,
                     Nombre = nombre,
-                    Precio = precio,
+                    Precio = precioDecimal,
                     Cantidad = 1,
-                    UrlImagen = urlImagen
+                    UrlImagen = urlImagen,
+                    EsOferta = false
                 });
             }
 
             HttpContext.Session.Set("CarritoCompras", carrito);
 
-            // Devuelve JSON para que el JS pueda mostrar la animación
             return new JsonResult(new { success = true, total = carrito.Sum(i => i.Cantidad) });
         }
     }

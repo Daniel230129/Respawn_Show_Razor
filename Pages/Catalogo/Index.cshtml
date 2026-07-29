@@ -115,7 +115,6 @@
 }
 </style>
 
-<!-- Toast de confirmación -->
 <div class="cart-toast" id="cartToast">
     <span class="cart-toast-icon">🪙</span>
     <div class="cart-toast-text">
@@ -124,7 +123,6 @@
     </div>
 </div>
 
-<!-- Header del catálogo -->
 <div class="cat-header">
     <h1 class="cat-header-title">🕹️ CATÁLOGO NEÓN</h1>
     <p class="cat-header-sub">@Model.Productos.Count PRODUCTOS DISPONIBLES · SELECT YOUR GAME</p>
@@ -132,7 +130,6 @@
 
 <div class="container" style="padding-top: 1.5rem;">
 
-    <!-- Filtros -->
     <div class="filters-bar">
         <button class="filter-btn active" onclick="filtrar(this, 'todos')">ALL GAMES</button>
         <button class="filter-btn" onclick="filtrar(this, 'digital')">💿 DIGITAL</button>
@@ -142,7 +139,6 @@
     </div>
 
 
-    <!-- Grid de productos -->
     @if (!Model.Productos.Any())
     {
         <div class="empty-state">
@@ -165,14 +161,12 @@
                      data-tipo="@(esDigital ? "digital" : "fisico")"
                      data-stock="@(agotado ? "agotado" : "disponible")">
 
-                    <!-- Imagen -->
                     <div class="prod-card-img-wrap">
                         <img class="prod-card-img"
                              src="@(string.IsNullOrEmpty(imgUrl) ? "https://placehold.co/480x480/0a0a1a/00D4FF?text=🎮" : imgUrl)"
                              onerror="this.src='https://placehold.co/480x480/0a0a1a/00D4FF?text=🎮'"
                              alt="@p.Nombre" />
 
-                        <!-- Badge tipo -->
                         <span class="prod-badge @(esDigital ? "badge-digital" : "badge-fisico")">
                             @(esDigital ? "💿 Digital" : "🗃️ Físico")
                         </span>
@@ -183,7 +177,6 @@
                         }
                     </div>
 
-                    <!-- Cuerpo -->
                     <div class="prod-card-body">
                         <span class="prod-card-cat">@(p.Categoria?.Nombre ?? "General")</span>
                         <h3 class="prod-card-title">@p.Nombre</h3>
@@ -198,7 +191,6 @@
                             }
                         </div>
 
-                        <!-- Botones -->
                         <div class="prod-card-actions">
                             @if (!agotado)
                             {
@@ -222,11 +214,9 @@
 
 @section Scripts {
 <script>
-// ===== AGREGAR AL CARRITO CON ANIMACIÓN =====
 async function agregarAlCarrito(btn, id, nombre, precio, imgUrl) {
     if (btn.disabled) return;
 
-    // Animación del elemento volando al carrito
     const rect = btn.getBoundingClientRect();
     const flyEl = document.createElement('div');
     flyEl.className = 'cart-fly';
@@ -235,7 +225,6 @@ async function agregarAlCarrito(btn, id, nombre, precio, imgUrl) {
     flyEl.style.top  = rect.top  + rect.height / 2 - 18 + 'px';
     document.body.appendChild(flyEl);
 
-    // Destino: ícono de carrito en navbar
     const cartNav = document.querySelector('.nav-link-cart') || document.querySelector('[href*="Carrito"]');
     const destX = cartNav ? cartNav.getBoundingClientRect().left : window.innerWidth - 60;
     const destY = cartNav ? cartNav.getBoundingClientRect().top  : 30;
@@ -245,12 +234,10 @@ async function agregarAlCarrito(btn, id, nombre, precio, imgUrl) {
         { left: destX + 'px',     top: destY + 'px',    transform: 'scale(0.3)', opacity: 0 }
     ], { duration: 700, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)' }).onfinish = () => flyEl.remove();
 
-    // Cambiar estado del botón
     btn.classList.add('added');
     btn.innerHTML = '✅ ¡AÑADIDO!';
     btn.disabled = true;
 
-    // Enviar al servidor via fetch
     const formData = new FormData();
     formData.append('productoId', id);
     formData.append('nombre',     nombre);
@@ -271,7 +258,6 @@ async function agregarAlCarrito(btn, id, nombre, precio, imgUrl) {
         const data = await resp.json();
 
         if (data.success) {
-            // Actualizar badge del carrito en el navbar
             const badge = document.querySelector('.cart-badge');
             if (badge) {
                 badge.textContent = data.total;
@@ -279,7 +265,6 @@ async function agregarAlCarrito(btn, id, nombre, precio, imgUrl) {
                 badge.offsetHeight; // reflow
                 badge.style.animation = 'cartBadgePop 0.4s ease';
             } else {
-                // Si no hay badge, añadirlo
                 const cartLink = document.querySelector('.nav-link-cart');
                 if (cartLink) {
                     const newBadge = document.createElement('span');
@@ -291,13 +276,11 @@ async function agregarAlCarrito(btn, id, nombre, precio, imgUrl) {
         }
     } catch(e) { console.error(e); }
 
-    // Mostrar toast
     document.getElementById('toastProductName').textContent = nombre;
     const toast = document.getElementById('cartToast');
     toast.classList.add('show');
     setTimeout(() => toast.classList.remove('show'), 3000);
 
-    // Restaurar botón después de 2.5s
     setTimeout(() => {
         btn.classList.remove('added');
         btn.innerHTML = '🛒 AGREGAR';
@@ -305,7 +288,6 @@ async function agregarAlCarrito(btn, id, nombre, precio, imgUrl) {
     }, 2500);
 }
 
-// ===== FILTROS =====
 function filtrar(btn, tipo) {
     document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');

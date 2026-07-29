@@ -1,4 +1,4 @@
-﻿namespace Respawn_Show_Razor.Models
+namespace Respawn_Show_Razor.Models
 {
     public class ItemCarrito
     {
@@ -7,5 +7,6 @@
         public decimal Precio { get; set; }
         public int Cantidad { get; set; }
         public string UrlImagen { get; set; } = string.Empty;
+        public bool EsOferta { get; set; } = false;
     }
 }

@@ -1,4 +1,4 @@
-﻿@page
+@page
 @model Respawn_Show_Razor.Pages.Admin.CrearModel
 @{
     ViewData["Title"] = "Nuevo Producto";
@@ -119,7 +119,7 @@
 
             try {
                 // Hacemos la llamada al API
-                const respuesta = await fetch(`https://localhost:7284/api/Ia/autocompletar/${encodeURIComponent(nombre)}`);
+                const respuesta = await fetch(`http://localhost:5144/api/Ia/autocompletar/${encodeURIComponent(nombre)}`);
 
                 if (respuesta.ok) {
                     // Convertimos la respuesta a JSON

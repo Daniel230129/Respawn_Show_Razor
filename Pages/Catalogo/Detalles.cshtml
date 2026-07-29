@@ -1,12 +1,76 @@
-﻿@page "{id:int}"
+@page "{id:int}"
 @model Respawn_Show_Razor.Pages.Catalogo.DetallesModel
 @{
     ViewData["Title"] = Model.Producto?.Nombre;
 }
 
+<style>
+.oferta-banner {
+    background: linear-gradient(135deg, rgba(255,0,110,0.15), rgba(255,0,110,0.05));
+    border: 2px solid #FF006E;
+    border-radius: 12px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 2rem;
+    animation: pulseBanner 2s ease-in-out infinite;
+}
+@@keyframes pulseBanner {
+    0%, 100% { box-shadow: 0 0 10px rgba(255,0,110,0.3); }
+    50%       { box-shadow: 0 0 25px rgba(255,0,110,0.6); }
+}
+.oferta-badge {
+    background: #FF006E;
+    color: #fff;
+    font-weight: 900;
+    font-size: 1.1rem;
+    padding: 6px 16px;
+    border-radius: 8px;
+    white-space: nowrap;
+    font-family: 'Press Start 2P', cursive;
+    font-size: 0.8rem;
+}
+.oferta-texto {
+    color: #FF006E;
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1.4;
+}
+.precio-oferta {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.8rem;
+    font-weight: 900;
+    color: #FF006E;
+    text-shadow: 0 0 15px rgba(255,0,110,0.5);
+}
+.precio-original-tachado {
+    font-size: 1.2rem;
+    color: #8892a4;
+    text-decoration: line-through;
+    margin-left: 10px;
+    font-family: 'Orbitron', sans-serif;
+}
+.btn-add-oferta {
+    flex: 1;
+    background: linear-gradient(135deg, #FF006E, #cc0055) !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: 8px !important;
+    font-weight: 900;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(255,0,110,0.4);
+    transition: all 0.2s !important;
+}
+.btn-add-oferta:hover {
+    transform: translateY(-3px) !important;
+    box-shadow: 0 8px 30px rgba(255,0,110,0.6) !important;
+}
+</style>
+
 <div class="container" style="padding: 2rem 0;">
 
-    <!-- 🚀 AQUÍ ESTÁ EL MENSAJE VERDE DEL CARRITO -->
     @if (TempData["Mensaje"] != null)
     {
         <div style="background: rgba(0, 255, 136, 0.1); color: #00FF88; border: 1px solid #00FF88; padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center; font-weight: bold;">
@@ -14,24 +78,30 @@
         </div>
     }
 
-    <!-- Botón para volver -->
     <a asp-page="/Catalogo/Index" style="color: #00D4FF; text-decoration: none; font-weight: bold; margin-bottom: 2rem; display: inline-block;">
         &larr; Volver al Catálogo
     </a>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 3rem; background: #111128; border: 1px solid #1e1e3f; border-radius: 16px; padding: 2rem;">
+    @if (Model.EsOfertaFlash)
+    {
+        <div class="oferta-banner">
+            <span class="oferta-badge">⚡ -40% FLASH</span>
+            <div class="oferta-texto">
+                ¡Oferta por tiempo limitado! Precio especial aplicado automáticamente.
+            </div>
+        </div>
+    }
 
-        <!-- COLUMNA IZQUIERDA: IMAGEN -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 3rem; background: #111128; border: 1px solid @(Model.EsOfertaFlash ? "#FF006E" : "#1e1e3f"); border-radius: 16px; padding: 2rem; box-shadow: @(Model.EsOfertaFlash ? "0 0 30px rgba(255,0,110,0.2)" : "none");">
+
         <div style="text-align: center;">
             <img src="@(Model.Producto?.Imagenes?.FirstOrDefault()?.Url ?? "https://via.placeholder.com/400x500?text=Sin+Imagen")"
                  alt="@Model.Producto?.Nombre"
                  style="width: 100%; max-width: 400px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 212, 255, 0.2);" />
         </div>
 
-        <!-- COLUMNA DERECHA: INFO Y COMPRA -->
         <div>
-            <!-- Título y Etiquetas -->
-            <h1 style="color: #FFD700; font-family: 'Orbitron', sans-serif; font-size: 2.5rem; margin-top: 0; margin-bottom: 10px;">
+            <h1 style="color: #FFD700; font-family: 'Orbitron', sans-serif; font-size: 2.2rem; margin-top: 0; margin-bottom: 10px;">
                 @Model.Producto?.Nombre
             </h1>
 
@@ -39,37 +109,59 @@
                 <span style="background: #30363d; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; color: #A0ADB8;">
                     @(Model.Producto?.EsDigital == true ? "💿 DIGITAL" : "🗃️ FÍSICO")
                 </span>
-                <span style="background: rgba(0, 212, 255, 0.2); padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; color: #00D4FF;">
-                    @Model.Producto?.Genero
-                </span>
+                @if (!string.IsNullOrWhiteSpace(Model.Producto?.Genero))
+                {
+                    <span style="background: rgba(0,212,255,0.2); padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; color: #00D4FF;">
+                        @Model.Producto.Genero
+                    </span>
+                }
             </div>
 
-            <!-- Precio y Stock -->
             <div style="margin-bottom: 30px;">
-                <span style="font-size: 2.5rem; color: #00FF88; font-weight: 900; font-family: 'Orbitron', sans-serif;">
-                    $@Model.Producto?.Precio.ToString("0.00")
-                </span>
-                <p style="color: @(Model.Producto?.Stock > 0 ? "#A0ADB8" : "#FF006E"); margin-top: 5px;">
+                @if (Model.EsOfertaFlash)
+                {
+                    <div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;">
+                        <span class="precio-oferta">$@Model.PrecioConDescuento.ToString("0.00")</span>
+                        <span class="precio-original-tachado">$@Model.PrecioOriginal.ToString("0.00")</span>
+                        <span style="background:#FF006E; color:#fff; padding:4px 10px; border-radius:6px; font-size:0.75rem; font-weight:900;">AHORRAS $@((Model.PrecioOriginal - Model.PrecioConDescuento).ToString("0.00"))</span>
+                    </div>
+                }
+                else
+                {
+                    <span style="font-size: 2.5rem; color: #00FF88; font-weight: 900; font-family: 'Orbitron', sans-serif;">
+                        $@Model.Producto?.Precio.ToString("0.00")
+                    </span>
+                }
+                <p style="color: @(Model.Producto?.Stock > 0 ? "#A0ADB8" : "#FF006E"); margin-top: 8px;">
                     @(Model.Producto?.Stock > 0 ? $"Stock disponible: {Model.Producto?.Stock} unidades" : "Agotado por el momento")
                 </p>
             </div>
 
-            <!-- 🚀 FORMULARIO DEL CARRITO -->
             @if (Model.Producto?.Stock > 0)
             {
                 <form method="post" asp-page-handler="AgregarAlCarrito" style="display: flex; gap: 15px; margin-bottom: 30px;">
                     <input type="hidden" name="productoId" value="@Model.Producto?.Id" />
+                    <input type="hidden" name="esOferta" value="@Model.EsOfertaFlash.ToString().ToLower()" />
+                    <input type="hidden" name="precioOferta" value="@Model.PrecioConDescuento.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
 
                     <input type="number" name="cantidad" value="1" min="1" max="@Model.Producto?.Stock"
                            style="width: 80px; padding: 12px; border-radius: 8px; border: 1px solid #30363d; background: #0a0a1a; color: white; text-align: center; font-size: 1.2rem; font-weight: bold;" />
 
-                    <button type="submit" style="flex: 1; background: linear-gradient(135deg, #00FF88, #00b35e); color: #000; border: none; border-radius: 8px; font-weight: 900; font-size: 1.1rem; cursor: pointer; font-family: 'Orbitron', sans-serif; box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);">
-                        🛒 AÑADIR AL CARRITO
-                    </button>
+                    @if (Model.EsOfertaFlash)
+                    {
+                        <button type="submit" class="btn-add-oferta">
+                            ⚡ AGREGAR CON OFERTA — $@Model.PrecioConDescuento.ToString("0.00")
+                        </button>
+                    }
+                    else
+                    {
+                        <button type="submit" style="flex: 1; background: linear-gradient(135deg, #00FF88, #00b35e); color: #000; border: none; border-radius: 8px; font-weight: 900; font-size: 1.1rem; cursor: pointer; font-family: 'Orbitron', sans-serif; box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);">
+                            🛒 AÑADIR AL CARRITO
+                        </button>
+                    }
                 </form>
             }
 
-            <!-- Descripción de la historia -->
             <h3 style="color: #FFFFFF; font-family: 'Orbitron', sans-serif; border-bottom: 1px solid #1e1e3f; padding-bottom: 10px;">Sinopsis</h3>
             <p style="color: #A0ADB8; line-height: 1.6; font-size: 1rem;">
                 @Model.Producto?.Descripcion

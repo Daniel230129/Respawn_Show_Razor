@@ -622,11 +622,7 @@
 }
 </style>
 
-<!-- ====================================================
-     HERO ARCADE (MATRIX EMOJI RAIN CANVAS)
-===================================================== -->
 <section class="hero" style="position: relative; min-height: 85vh; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #000000; border-bottom: 3px solid #FF00FF; box-shadow: 0 0 30px rgba(255,0,255,0.4);">
-    <!-- Canvas Matrix Lluvia de Emojis -->
     <canvas id="matrixCanvas" style="position: absolute; inset: 0; z-index: 1; opacity: 0.45; pointer-events: none; width: 100%; height: 100%;"></canvas>
 
     <div class="hero-content" style="position: relative; z-index: 2; max-width: 1100px; margin: 0 auto; padding: 4rem 2rem; text-align: center; width: 100%;">
@@ -642,7 +638,6 @@
             EL TEMPLO RETRO-FUTURISTA DEL GAMING. VIDEOJUEGOS FÍSICOS, DIGITALES Y CONSOLAS EN TECNOLOGÍA NEÓN.
         </p>
 
-        <!-- Contador animado de productos disponibles -->
         <div style="margin: 2.5rem auto; padding: 18px 30px; border: 2px dashed #0077FF; background: rgba(0,0,0,0.85); display: inline-block; box-shadow: 0 0 20px rgba(0, 119, 255, 0.3);">
             <span style="color: #00FF00; font-family: 'Press Start 2P', cursive; font-size: 0.8rem; text-shadow: 0 0 5px #00FF00;">
                 🕹️ PRODUCTOS EN SISTEMA: <span id="productCounter" style="color: #0077FF; font-size: 1.4rem; text-shadow: 0 0 10px #0077FF; margin-left: 10px;">0</span>
@@ -669,9 +664,6 @@
 }
 </style>
 
-<!-- ====================================================
-     TRUST BAR
-===================================================== -->
 <div class="trust-bar">
     <div class="trust-bar-inner">
         <div class="trust-item">
@@ -697,9 +689,6 @@
     </div>
 </div>
 
-<!-- ====================================================
-     CATEGORÍAS
-===================================================== -->
 <section class="section">
     <p class="section-label">Navegar por</p>
     <h2 class="section-heading">Categorías Principales</h2>
@@ -727,9 +716,6 @@
     </div>
 </section>
 
-<!-- ====================================================
-     PRODUCTOS DESTACADOS (desde la API)
-===================================================== -->
 <div class="featured-bg">
     <div class="section" style="padding-top: 1rem;">
         <p class="section-label">🔥 Trending</p>
@@ -783,9 +769,6 @@
     </div>
 </div>
 
-<!-- ====================================================
-     PROMO BANNER — OFERTAS FLASH FUNCIONAL
-===================================================== -->
 <section class="promo-banner">
     <div class="promo-glow"></div>
     <div class="promo-inner">
@@ -800,13 +783,13 @@
         </button>
     </div>
 
-    <!-- Grid de ofertas (oculto por defecto) -->
     <div id="ofertasGrid" style="display:none; max-width:1100px; margin: 3rem auto 0; padding: 0 1.5rem;">
         <div style="display: grid; grid-template-columns: repeat(3,1fr); gap: 20px;">
             @foreach (var p in Model.ProductosDestacados.Take(3))
             {
-                var precioOriginal = Math.Round(p.Precio * 1.40m, 2);
-                <a asp-page="/Catalogo/Detalle" asp-route-id="@p.Id" style="text-decoration:none;">
+                var precioOriginal = p.Precio;
+                var precioOferta   = Math.Round(p.Precio * 0.60m, 2);
+                <a asp-page="/Catalogo/Detalles" asp-route-id="@p.Id" asp-route-oferta="true" style="text-decoration:none;">
                     <div style="background: rgba(10,0,26,0.7); border: 1px solid rgba(255,0,110,0.4); border-radius: 16px; overflow:hidden; transition: all 0.3s; backdrop-filter: blur(8px);" onmouseover="this.style.transform='translateY(-6px)';this.style.boxShadow='0 16px 48px rgba(255,0,110,0.25)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
                         <div style="position:relative; height:180px; overflow:hidden; background:#0a0a1a;">
                             <img src="@(p.Imagenes != null && p.Imagenes.Any() ? p.Imagenes[0].Url : "https://placehold.co/600x400/0a0a1a/FF006E?text=Oferta")"
@@ -819,7 +802,7 @@
                             <span style="font-size:0.7rem; color:#FF006E; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;">@(p.Categoria?.Nombre ?? "Oferta")</span>
                             <h3 style="font-family:'Orbitron',sans-serif; font-size:0.88rem; font-weight:700; color:#fff; margin:0; line-height:1.3;">@p.Nombre</h3>
                             <div style="display:flex; align-items:center; gap:10px; margin-top:4px;">
-                                <span style="font-family:'Orbitron',sans-serif; font-size:1.4rem; font-weight:900; color:#FF006E;">$@p.Precio.ToString("0.00")</span>
+                                <span style="font-family:'Orbitron',sans-serif; font-size:1.4rem; font-weight:900; color:#FF006E;">$@precioOferta.ToString("0.00")</span>
                                 <span style="font-size:0.85rem; color:#8892a4; text-decoration:line-through;">$@precioOriginal.ToString("0.00")</span>
                             </div>
                             <div style="background:rgba(255,0,110,0.1); border:1px solid rgba(255,0,110,0.3); color:#FF006E; text-align:center; padding:10px; border-radius:8px; font-weight:700; font-size:0.85rem; margin-top:4px;">
@@ -849,9 +832,6 @@ function toggleOfertas() {
 }
 </script>
 
-<!-- ====================================================
-     ¿POR QUÉ NOSOTROS?
-===================================================== -->
 <section class="section">
     <p class="section-label">Nuestra diferencia</p>
     <h2 class="section-heading">¿Por Qué Respawn Shop?</h2>
@@ -880,7 +860,6 @@ function toggleOfertas() {
 </section>
 
 <script>
-// --- LLUVIA DE EMOJIS MATRIX ARCADE ---
 document.addEventListener('DOMContentLoaded', () => {
     const canvas = document.getElementById('matrixCanvas');
     if (canvas) {
@@ -921,7 +900,6 @@ document.addEventListener('DOMContentLoaded', () => {
         setInterval(drawMatrix, 60);
     }
 
-    // --- ANIMACIÓN DE CONTADOR DE PRODUCTOS DESDE 0 ---
     const counterEl = document.getElementById('productCounter');
     if (counterEl) {
         const target = 524; // Cantidad en sistema

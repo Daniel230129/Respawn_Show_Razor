@@ -1,11 +1,5 @@
-/* ============================================================
-   RESPAWN SHOP — site.css (NEON ARCADE EDITION)
-   Estética retro-futurista: Arcade de los 80s + Tech Cyberpunk
-   ============================================================ */
-
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600;700&display=swap');
 
-/* --- BASE & SCANLINES -------------------------------------- */
 html {
     font-size: 14px;
     position: relative;
@@ -19,7 +13,6 @@ html {
 body {
     margin: 0;
     background-color: #000000;
-    /* Textura de scanlines horizontales sutiles cada 4px */
     background-image: repeating-linear-gradient(
         0deg,
         rgba(0, 255, 0, 0.03) 0px,
@@ -27,7 +20,7 @@ body {
         transparent 1px,
         transparent 4px
     );
-    color: #00FF00; /* Texto secundario verde fósforo */
+    color: #00FF00;
     font-family: 'Inter', sans-serif;
     display: flex;
     flex-direction: column;
@@ -35,13 +28,11 @@ body {
     overflow-x: hidden;
 }
 
-/* Override de tipografías antiguas para forzar Press Start 2P en títulos y elementos clave */
 h1, h2, h3, h4, .navbar-brand, .cat-header-title, .hero-title, .section-heading, .prod-card-title, .stat-value, .empty-state-title, .cart-toast-title, [style*="Orbitron"] {
     font-family: 'Press Start 2P', cursive !important;
     letter-spacing: 1px;
 }
 
-/* --- NAVBAR (BARRA DE VIDA ARCADE) ------------------------- */
 .navbar {
     background: #000000;
     border-bottom: 3px solid #0077FF;
@@ -69,8 +60,8 @@ h1, h2, h3, h4, .navbar-brand, .cat-header-title, .hero-title, .section-heading,
     gap: 10px;
 }
 
-.navbar-brand span { 
-    color: #FF00FF; 
+.navbar-brand span {
+    color: #FF00FF;
     text-shadow: 0 0 8px #FF00FF;
 }
 
@@ -95,7 +86,7 @@ h1, h2, h3, h4, .navbar-brand, .cat-header-title, .hero-title, .section-heading,
 }
 
 .nav-link {
-    color: #00FF00 !important; /* Verde fósforo */
+    color: #00FF00 !important;
     text-decoration: none;
     padding: 8px 14px;
     font-family: 'Press Start 2P', cursive;
@@ -103,8 +94,8 @@ h1, h2, h3, h4, .navbar-brand, .cat-header-title, .hero-title, .section-heading,
     transition: all 0.2s ease;
 }
 
-.nav-link:hover { 
-    color: #0077FF !important; 
+.nav-link:hover, .nav-link.nav-active {
+    color: #0077FF !important;
     text-shadow: 0 0 10px #0077FF, 0 0 20px #0077FF;
     transform: scale(1.05);
 }
@@ -118,7 +109,6 @@ h1, h2, h3, h4, .navbar-brand, .cat-header-title, .hero-title, .section-heading,
     text-shadow: 0 0 8px #FF00FF;
 }
 
-/* Contador de vida/moneda para el carrito */
 .nav-link-cart {
     display: flex;
     align-items: center;
@@ -165,7 +155,6 @@ h1, h2, h3, h4, .navbar-brand, .cat-header-title, .hero-title, .section-heading,
     text-shadow: 0 0 6px #39FF14;
 }
 
-/* --- BOTONES ARCADE SIN BORDER-RADIUS ---------------------- */
 .btn, button, input[type="submit"], .btn-primary, .btn-success, .btn-danger, .btn-add-cart, .btn-hero-primary, .btn-promo {
     border-radius: 0 !important;
     font-family: 'Press Start 2P', cursive !important;
@@ -175,7 +164,6 @@ h1, h2, h3, h4, .navbar-brand, .cat-header-title, .hero-title, .section-heading,
     cursor: pointer;
 }
 
-/* Botón principal amarillo neón */
 .btn-primary, .btn-add-cart, .btn-hero-primary {
     background: #0077FF !important;
     color: #000000 !important;
@@ -193,7 +181,6 @@ h1, h2, h3, h4, .navbar-brand, .cat-header-title, .hero-title, .section-heading,
     transform: translate(-2px, -2px);
 }
 
-/* Botones secundarios y éxito */
 .btn-success, .btn-promo {
     background: #39FF14 !important;
     color: #000000 !important;
@@ -209,7 +196,6 @@ h1, h2, h3, h4, .navbar-brand, .cat-header-title, .hero-title, .section-heading,
     transform: translate(-2px, -2px);
 }
 
-/* Botones peligro / eliminar / logout */
 .btn-danger, .btn-logout {
     background: #000000 !important;
     border: 2px solid #FF00FF !important;
@@ -266,12 +252,10 @@ h1, h2, h3, h4, .navbar-brand, .cat-header-title, .hero-title, .section-heading,
     box-shadow: 0 0 18px #0077FF !important;
 }
 
-/* --- PRODUCT CARD (CORTE DIAGONAL + GLITCH HOVER) --------- */
 .product-card, .prod-card, .feat-card {
     background: #050505 !important;
     border: 2px solid #FF00FF !important;
     border-radius: 0 !important;
-    /* Recorte diagonal en las esquinas */
     clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px) !important;
     position: relative;
     overflow: hidden;
@@ -281,7 +265,6 @@ h1, h2, h3, h4, .navbar-brand, .cat-header-title, .hero-title, .section-heading,
     flex-direction: column;
 }
 
-/* Efecto hover suave de levantamiento en la card completa */
 .product-card:hover, .prod-card:hover, .feat-card:hover {
     border-color: #0077FF !important;
     filter: drop-shadow(0 0 15px rgba(0, 119, 255, 0.6));
@@ -321,7 +304,7 @@ h1, h2, h3, h4, .navbar-brand, .cat-header-title, .hero-title, .section-heading,
 .product-card-price, .prod-card-price, .feat-card-price {
     font-family: 'Press Start 2P', cursive !important;
     font-size: 1rem !important;
-    color: #39FF14 !important; /* Verde manzana para precios */
+    color: #39FF14 !important;
     text-shadow: 0 0 8px rgba(57, 255, 20, 0.5);
 }
 
@@ -340,7 +323,6 @@ h1, h2, h3, h4, .navbar-brand, .cat-header-title, .hero-title, .section-heading,
     gap: 28px;
 }
 
-/* --- BADGES Y ACENTOS ------------------------------------- */
 .badge, .prod-badge, .feat-card-badge {
     border-radius: 0 !important;
     font-family: 'Press Start 2P', cursive !important;
@@ -364,7 +346,6 @@ h1, h2, h3, h4, .navbar-brand, .cat-header-title, .hero-title, .section-heading,
     border-color: #FF0000 !important;
 }
 
-/* --- TABLA ADMIN Y CARRITO -------------------------------- */
 table, .admin-table {
     width: 100%;
     border-collapse: collapse;
@@ -386,14 +367,13 @@ th, .admin-table thead tr {
 td, .admin-table td {
     padding: 14px !important;
     border-bottom: 1px solid #222 !important;
-    color: #00FF00 !important; /* Textos secundarios verde fósforo */
+    color: #00FF00 !important;
 }
 
 tr:hover, .admin-table tbody tr:hover {
     background: #001122 !important;
 }
 
-/* --- FORMULARIOS RETRO ------------------------------------ */
 .form-control, input[type="text"], input[type="email"], input[type="password"], input[type="number"], select, textarea {
     border-radius: 0 !important;
     background: #000000 !important;
@@ -420,7 +400,6 @@ tr:hover, .admin-table tbody tr:hover {
     box-shadow: 0 0 25px rgba(255, 0, 255, 0.4), inset 0 0 15px rgba(255, 0, 255, 0.2) !important;
 }
 
-/* --- SECTION TITLE ---------------------------------------- */
 .section-title, .section-heading {
     font-family: 'Press Start 2P', cursive !important;
     font-size: 1.2rem !important;
@@ -431,7 +410,6 @@ tr:hover, .admin-table tbody tr:hover {
     padding-bottom: 10px !important;
 }
 
-/* --- FOOTER (PANTALLA DE GAME OVER ARCADE) ---------------- */
 .site-footer {
     background: #000000;
     border-top: 3px solid #FF0000;
@@ -451,7 +429,6 @@ tr:hover, .admin-table tbody tr:hover {
     50% { opacity: 0.3; text-shadow: none; }
 }
 
-/* --- CONTENEDORES Y AJUSTES ------------------------------- */
 .container {
     max-width: 1200px;
     margin: 0 auto;
@@ -462,7 +439,6 @@ tr:hover, .admin-table tbody tr:hover {
     padding: 2rem 0;
 }
 
-/* --- RESPONSIVE ------------------------------------------- */
 @media (max-width: 768px) {
     .nav-list { gap: 8px; }
     .product-grid, .catalog-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }

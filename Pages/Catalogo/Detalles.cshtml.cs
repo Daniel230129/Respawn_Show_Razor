@@ -10,60 +10,66 @@ namespace Respawn_Show_Razor.Pages.Catalogo
         private readonly ProductoService _productoService;
 
         public Producto? Producto { get; set; }
+        public bool EsOfertaFlash { get; set; }
+        public decimal PrecioConDescuento { get; set; }
+        public decimal PrecioOriginal { get; set; }
 
         public DetallesModel(ProductoService productoService)
         {
             _productoService = productoService;
         }
 
-        public async Task<IActionResult> OnGetAsync(int id)
+        public async Task<IActionResult> OnGetAsync(int id, bool oferta = false)
         {
-            // Buscamos el producto en la API
             Producto = await _productoService.GetProductoByIdAsync(id);
 
-            // Si el cliente pone un ID que no existe, lo devolvemos al catálogo
             if (Producto == null) return RedirectToPage("/Catalogo/Index");
+
+            EsOfertaFlash = oferta;
+
+            if (EsOfertaFlash)
+            {
+                PrecioOriginal = Producto.Precio;
+                PrecioConDescuento = Math.Round(Producto.Precio * 0.60m, 2);
+            }
 
             return Page();
         }
 
-        // Este método atrapará el botón de "Añadir al Carrito" (Lo conectaremos en la Fase 3)
-        public async Task<IActionResult> OnPostAgregarAlCarritoAsync(int productoId, int cantidad)
+        public async Task<IActionResult> OnPostAgregarAlCarritoAsync(int productoId, int cantidad, bool esOferta, decimal precioOferta)
         {
-            // 1. Buscamos el producto real en la API para saber cuánto cuesta y su foto
             var producto = await _productoService.GetProductoByIdAsync(productoId);
             if (producto == null) return RedirectToPage("/Catalogo/Index");
 
-            // 2. Leemos si ya había algo en el carrito
             var carrito = HttpContext.Session.Get<List<ItemCarrito>>("CarritoCompras") ?? new List<ItemCarrito>();
 
-            // 3. Revisamos si el juego ya estaba en el carrito
-            var itemExistente = carrito.FirstOrDefault(i => i.ProductoId == productoId);
+            decimal precioFinal = esOferta ? precioOferta : producto.Precio;
+
+            var itemExistente = carrito.FirstOrDefault(i => i.ProductoId == productoId && i.EsOferta == esOferta);
 
             if (itemExistente != null)
             {
-                // Si ya estaba, solo le sumamos la cantidad
                 itemExistente.Cantidad += cantidad;
             }
             else
             {
-                // Si es nuevo, lo agregamos a la lista
                 carrito.Add(new ItemCarrito
                 {
                     ProductoId = producto.Id,
-                    Nombre = producto.Nombre ?? "Juego",
-                    Precio = producto.Precio,
+                    Nombre = esOferta ? $"{producto.Nombre} ⚡ -40%" : (producto.Nombre ?? "Juego"),
+                    Precio = precioFinal,
                     Cantidad = cantidad,
-                    UrlImagen = producto.Imagenes?.FirstOrDefault()?.Url ?? ""
+                    UrlImagen = producto.Imagenes?.FirstOrDefault()?.Url ?? "",
+                    EsOferta = esOferta
                 });
             }
 
-            // 4. Guardamos la lista actualizada en la memoria temporal
             HttpContext.Session.Set("CarritoCompras", carrito);
 
-            // Mensaje verde flotante y devolvemos al usuario
-            TempData["Mensaje"] = $"🛒 Se añadió {producto.Nombre} al carrito.";
-            return RedirectToPage("/Catalogo/Detalles", new { id = productoId });
+            string etiqueta = esOferta ? "⚡ FLASH -40%" : "";
+            TempData["Mensaje"] = $"🛒 Se añadió {producto.Nombre} {etiqueta} al carrito.";
+
+            return RedirectToPage("/Catalogo/Detalles", new { id = productoId, oferta = esOferta });
         }
     }
 }
