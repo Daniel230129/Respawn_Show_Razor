@@ -12,7 +12,7 @@ namespace Respawn_Show_Razor.Pages.Admin
         [BindProperty]
         public Producto Producto { get; set; } = new Producto();
 
-        // Variable separada para capturar la URL fácilmente
+        
         [BindProperty]
         public string? ImagenUrl { get; set; }
 
@@ -27,7 +27,7 @@ namespace Respawn_Show_Razor.Pages.Admin
         {
             if (!ModelState.IsValid) return Page();
 
-            // Si el usuario puso una URL, armamos la lista de imágenes
+            
             if (!string.IsNullOrEmpty(ImagenUrl))
             {
                 Producto.Imagenes = new List<ImagenProducto> { new ImagenProducto { Url = ImagenUrl } };

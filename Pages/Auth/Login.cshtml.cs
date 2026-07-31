@@ -18,7 +18,6 @@ namespace Respawn_Show_Razor.Pages.Auth
         [BindProperty]
         public LoginDTO LoginData { get; set; } = new LoginDTO();
 
-        // Clase pequeñita para atrapar la respuesta de la API
         public class LoginResponse { public string Token { get; set; } = string.Empty; }
 
         public LoginModel(HttpClient httpClient, IConfiguration config)
@@ -33,48 +32,46 @@ namespace Respawn_Show_Razor.Pages.Auth
         {
             if (!ModelState.IsValid) return Page();
 
-            // 1. Convertimos el correo y password a JSON
             var jsonContent = JsonSerializer.Serialize(LoginData);
             var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 
-            // 2. Mandamos la petición POST a tu API
             var response = await _httpClient.PostAsync($"{_baseUrl}/Usuarios/login", content);
 
             if (response.IsSuccessStatusCode)
             {
-                // 3. Atrapamos el Token
+                
                 var responseString = await response.Content.ReadAsStringAsync();
                 var result = JsonSerializer.Deserialize<LoginResponse>(responseString, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
 
                 if (result != null && !string.IsNullOrEmpty(result.Token))
                 {
-                    // 4. Abrimos el JWT para leer qué tiene adentro (Rol, Nombre, etc.)
+                 
                     var handler = new JwtSecurityTokenHandler();
                     var jwtToken = handler.ReadJwtToken(result.Token);
 
-                    // 5. Creamos la "Identidad" para la Cookie usando los datos del Token
+                    
                     var claimsIdentity = new ClaimsIdentity(jwtToken.Claims, CookieAuthenticationDefaults.AuthenticationScheme);
 
-                    // (Opcional pero recomendado) Guardamos el token mismo en la cookie por si lo necesitamos después
+                    
                     claimsIdentity.AddClaim(new Claim("jwt_token", result.Token));
 
-                    // 6. Iniciamos la sesión oficial en Razor Pages
+                    
                     await HttpContext.SignInAsync(
                         CookieAuthenticationDefaults.AuthenticationScheme,
                         new ClaimsPrincipal(claimsIdentity),
                         new AuthenticationProperties { IsPersistent = true });
 
-                    // 7. Redirigimos según el rol
+                    
                     var rol = jwtToken.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Role || c.Type == "role")?.Value;
 
                     if (rol == "Administrador" || rol == "Admin")
-                        return RedirectToPage("/Admin/Index"); // Si es el jefe, al panel
+                        return RedirectToPage("/Admin/Index");
                     else
-                        return RedirectToPage("/Index"); // Si es cliente, a la tienda
+                        return RedirectToPage("/Index");
                 }
             }
 
-            // Si llegamos aquí, la contraseña era incorrecta o falló la API
+            
             ModelState.AddModelError(string.Empty, "⚠️ Correo o contraseña incorrectos.");
             return Page();
         }

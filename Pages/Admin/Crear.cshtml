@@ -96,10 +96,8 @@
     </form>
 </div>
 
-<!-- SCRIPTS DE JAVASCRIPT PARA LA MAGIA -->
 @section Scripts {
     <script>
-        // 1. Actualiza la foto en tiempo real
         function actualizarPreview() {
             const url = document.getElementById('InputUrl').value;
             const img = document.getElementById('imgPreview');
@@ -118,43 +116,43 @@
             btn.disabled = true;
 
             try {
-                // Hacemos la llamada al API
+                
                 const respuesta = await fetch(`http://localhost:5144/api/Ia/autocompletar/${encodeURIComponent(nombre)}`);
 
                 if (respuesta.ok) {
-                    // Convertimos la respuesta a JSON
+               
                     const data = await respuesta.json();
-                    console.log("Respuesta de la IA:", data); // Para que lo veas en la consola (F12)
+                    console.log("Respuesta de la IA:", data);
 
-                    // 1. LLENAR LA DESCRIPCIÓN
+                    
                     if (data.descripcion && data.descripcion.trim() !== "") {
                         document.getElementById('InputDescripcion').value = data.descripcion;
                     } else {
-                        // Si la IA lo mandó vacío, le avisamos al usuario en vez de tirar el JSON
+                        
                         document.getElementById('InputDescripcion').value = "⚠️ La IA no generó una descripción. Intenta de nuevo o escríbela a mano.";
                     }
 
-                    // 2. LLENAR EL GÉNERO
+                    
                     if (data.genero) {
-                        // ASP.NET genera el ID 'Producto_Genero' para asp-for="Producto.Genero"
+                        
                         document.getElementById('Producto_Genero').value = data.genero;
                     }
 
-                    // 3. LLENAR LOS REQUISITOS (tu JSON dice requisitosSistema)
+                    
                     if (data.requisitosSistema) {
                         document.getElementById('InputRequisitos').value = data.requisitosSistema;
                     }
 
-                    // 4. LLENAR EL PRECIO SUGERIDO (Si trae algo mayor a 0)
+                    
                     if (data.precioSugerido && data.precioSugerido > 0) {
                         document.getElementById('Producto_Precio').value = data.precioSugerido;
                     }
 
-                    // 5. PONER LA IMAGEN Y LA PREVISUALIZACIÓN AUTOMÁTICA
+                    
                     if (data.imagenesSugeridas && data.imagenesSugeridas.length > 0) {
-                        const urlFoto = data.imagenesSugeridas[0]; // Tomamos la primera foto del array
+                        const urlFoto = data.imagenesSugeridas[0];
                         document.getElementById('InputUrl').value = urlFoto;
-                        document.getElementById('imgPreview').src = urlFoto; // Actualizamos el cuadrito
+                        document.getElementById('imgPreview').src = urlFoto;
                     }
 
                 } else {

@@ -262,7 +262,7 @@ async function agregarAlCarrito(btn, id, nombre, precio, imgUrl) {
             if (badge) {
                 badge.textContent = data.total;
                 badge.style.animation = 'none';
-                badge.offsetHeight; // reflow
+                badge.offsetHeight;
                 badge.style.animation = 'cartBadgePop 0.4s ease';
             } else {
                 const cartLink = document.querySelector('.nav-link-cart');

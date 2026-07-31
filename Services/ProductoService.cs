@@ -43,7 +43,6 @@ namespace Respawn_Show_Razor.Services
             var json = JsonSerializer.Serialize(producto);
             var content = new StringContent(json, System.Text.Encoding.UTF8, "application/json");
 
-            // Asumiendo que tu API usa PUT para actualizar
             var response = await _httpClient.PutAsync($"{_baseUrl}/Productos/{id}", content);
             return response.IsSuccessStatusCode;
         }

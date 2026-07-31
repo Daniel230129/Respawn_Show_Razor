@@ -26,22 +26,21 @@ namespace Respawn_Show_Razor.Pages.Auth
         {
             if (!ModelState.IsValid) return Page();
 
-            // 1. Armamos el paquete EXACTAMENTE como lo pide tu Swagger
             var payload = new
             {
-                id = 0, // El API lo pide aunque asigne uno nuevo
+                id = 0,
                 nombre = RegistroData.Nombre,
                 apellido = RegistroData.Apellido,
                 correo = RegistroData.Correo,
-                passwordHash = RegistroData.Password, // Aquí empatamos el nombre que pide el API
-                direccionEnvio = "Sin especificar", // Como bien dijiste, lo rellenamos por defecto (o con null)
-                rol = "Cliente" // Obligamos a que todo el que se registre por aquí sea cliente normal
+                passwordHash = RegistroData.Password,
+                direccionEnvio = "Sin especificar",
+                rol = "Cliente"
             };
 
             var jsonContent = JsonSerializer.Serialize(payload);
             var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 
-            // 2. ¡Ojo a la ruta! Ahora dice "registrar" igual que en Swagger
+
             var response = await _httpClient.PostAsync($"{_baseUrl}/Usuarios/registrar", content);
 
             if (response.IsSuccessStatusCode)
@@ -50,7 +49,7 @@ namespace Respawn_Show_Razor.Pages.Auth
                 return RedirectToPage("/Auth/Login");
             }
 
-            // Si sigue fallando, es probable que el correo ya exista en la base de datos
+
             ModelState.AddModelError(string.Empty, "Hubo un error al crear la cuenta. Intenta con otro correo.");
             return Page();
         }

@@ -15,10 +15,8 @@ namespace Respawn_Show_Razor.Models
         public string? Requisitos { get; set; }
         public List<ImagenProducto>? Imagenes { get; set; }
 
-        // ¡Volvió nuestro booleano original!
         public bool EsDigital { get; set; }
 
-        // La llave foránea hacia tu tabla de Categorías (1=Juegos, 2=Consolas, etc.)
         public int CategoriaId { get; set; }
         public CategoriaProducto? Categoria { get; set; }
     }
