@@ -4,6 +4,219 @@
     ViewData["Title"] = "Mi Carrito";
 }
 
+<!-- ══════════════════════════════════════════════
+     ESTILOS — MODAL DE PAGO & FACTURA
+══════════════════════════════════════════════ -->
+<style>
+/* ── Overlay genérico ── */
+.rsp-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.78);
+    backdrop-filter: blur(7px);
+    z-index: 1200;
+    justify-content: center; align-items: center;
+}
+.rsp-overlay.active { display: flex; }
+
+/* ── Modal de método de pago ── */
+.pay-modal {
+    background: linear-gradient(160deg,#0b0b1e 0%,#111128 60%,#13132b 100%);
+    border: 1px solid rgba(0,212,255,.22);
+    border-radius: 22px; width: 100%; max-width: 520px;
+    padding: 2.4rem 2.2rem;
+    box-shadow: 0 0 70px rgba(0,212,255,.12), 0 0 130px rgba(123,47,190,.09);
+    position: relative;
+    animation: rspSlideUp .36s cubic-bezier(.22,.68,0,1.18);
+}
+
+/* ── Modal de factura ── */
+.receipt-modal {
+    background: #fff; color: #111;
+    border-radius: 20px; max-width: 460px; width: 95%;
+    overflow: hidden;
+    box-shadow: 0 35px 90px rgba(0,0,0,.65);
+    animation: rspPop .38s cubic-bezier(.22,.68,0,1.18);
+}
+.rcp-header {
+    background: linear-gradient(135deg,#09091d,#191940);
+    padding: 2rem 2rem 1.6rem; text-align: center;
+}
+.rcp-check {
+    width: 66px; height: 66px; border-radius: 50%;
+    background: linear-gradient(135deg,#00FF88,#00b35e);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem; font-size: 1.9rem;
+    box-shadow: 0 0 35px rgba(0,255,136,.45);
+    animation: rspPulse 2.2s infinite;
+}
+.rcp-header h2 {
+    font-family: 'Orbitron',sans-serif; color: #00FF88;
+    font-size: 1.2rem; letter-spacing: 2px; margin: 0 0 .35rem;
+}
+.rcp-header p { font-size: .84rem; color: #aaa; margin: 0; }
+.rcp-body { padding: 1.8rem 2rem; }
+.rcp-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: .5rem 0; font-size: .88rem;
+}
+.rcp-row .rl { color: #666; }
+.rcp-row .rv { font-weight: 600; color: #111; }
+.rcp-head-row {
+    font-weight: 700; color: #333;
+    border-bottom: 2px solid #eee; padding-bottom: .75rem; margin-bottom: .3rem;
+}
+.rcp-total {
+    border-top: 2px dashed #ddd; margin-top: .8rem; padding-top: 1rem;
+    display: flex; justify-content: space-between; align-items: center;
+}
+.rcp-total .rl { font-size: 1rem; font-weight: 700; color: #111; }
+.rcp-total .rv { font-family: 'Orbitron',sans-serif; font-size: 1.42rem; font-weight: 900; color: #00b35e; }
+
+/* ── Aviso admin ── */
+.admin-notice {
+    background: linear-gradient(135deg,#fff8e1,#fff3cd);
+    border: 1px solid #ffc107; border-left: 4px solid #ff9800;
+    border-radius: 12px; padding: 1rem 1.2rem;
+    margin-top: 1.2rem; display: flex; gap: .8rem; align-items: flex-start;
+}
+.admin-notice .ni { font-size: 1.3rem; flex-shrink: 0; margin-top: 2px; }
+.admin-notice p  { margin: 0; font-size: .82rem; color: #7a4200; line-height: 1.55; }
+.admin-notice strong { color: #e65100; }
+
+.rcp-footer {
+    background: #f8f9fa; padding: 1.2rem 2rem;
+    text-align: center; border-top: 1px solid #eee;
+}
+.rcp-footer p { font-size: .77rem; color: #888; margin: 0 0 .8rem; }
+.rcp-close-btn {
+    background: linear-gradient(135deg,#09091d,#1a1a3e);
+    color: #00D4FF; border: 1px solid rgba(0,212,255,.4);
+    border-radius: 10px; padding: .72rem 2rem;
+    font-family: 'Orbitron',sans-serif; font-size: .84rem; font-weight: 700;
+    cursor: pointer; letter-spacing: .5px; transition: all .22s;
+}
+.rcp-close-btn:hover { background: #00D4FF; color: #000; box-shadow: 0 0 22px rgba(0,212,255,.4); }
+
+/* ── Tabs de método ── */
+.method-tabs { display: flex; gap: .8rem; margin-bottom: 1.8rem; }
+.method-tab {
+    flex: 1; padding: 1rem; border-radius: 13px;
+    border: 2px solid #252545; background: #09091d;
+    cursor: pointer; text-align: center; transition: all .24s; position: relative; overflow: hidden;
+}
+.method-tab:hover { border-color: rgba(0,212,255,.5); }
+.method-tab.selected {
+    border-color: #00D4FF; background: rgba(0,212,255,.07);
+    box-shadow: 0 0 22px rgba(0,212,255,.16);
+}
+.method-tab .ti { font-size: 1.65rem; margin-bottom: .4rem; }
+.method-tab .tl { font-size: .76rem; font-weight: 700; color: #A0ADB8; font-family: 'Orbitron',sans-serif; letter-spacing: .5px; }
+.method-tab.selected .tl { color: #00D4FF; }
+.tab-badge {
+    position: absolute; top: .5rem; right: .5rem;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #00D4FF; color: #000;
+    display: none; align-items: center; justify-content: center;
+    font-size: .62rem; font-weight: 900;
+}
+.method-tab.selected .tab-badge { display: flex; }
+
+/* ── Formularios ── */
+.card-form   { display: none; }
+.card-form.active   { display: block; }
+.paypal-form { display: none; text-align: center; }
+.paypal-form.active { display: block; }
+
+.fg { margin-bottom: 1.15rem; }
+.fl { font-size: .76rem; font-weight: 700; color: #A0ADB8; letter-spacing: .5px; text-transform: uppercase; margin-bottom: .45rem; display: block; }
+.fi {
+    width: 100%; background: rgba(255,255,255,.04); border: 1px solid #252545;
+    border-radius: 10px; padding: .78rem 1rem; color: #fff; font-size: .94rem;
+    transition: border .2s, box-shadow .2s; outline: none; box-sizing: border-box;
+}
+.fi:focus { border-color: #00D4FF; box-shadow: 0 0 16px rgba(0,212,255,.15); }
+.fi::placeholder { color: #383860; }
+.form-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+/* ── Botón pagar ── */
+.btn-pay {
+    width: 100%; padding: 1rem; margin-top: .4rem;
+    background: linear-gradient(135deg,#00FF88,#00b35e);
+    color: #000; border: none; border-radius: 12px;
+    font-family: 'Orbitron',sans-serif; font-weight: 900;
+    font-size: 1rem; letter-spacing: 1px; cursor: pointer;
+    box-shadow: 0 4px 22px rgba(0,255,136,.32);
+    transition: all .24s; position: relative;
+}
+.btn-pay:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,255,136,.48); }
+.btn-pay:disabled { opacity: .7; cursor: not-allowed; }
+.btn-pp { background: linear-gradient(135deg,#003087,#009cde); box-shadow: 0 4px 22px rgba(0,156,222,.32); }
+.btn-pp:hover:not(:disabled) { box-shadow: 0 8px 32px rgba(0,156,222,.48); }
+
+/* ── Resumen en modal ── */
+.modal-summary {
+    background: rgba(255,255,255,.03); border: 1px solid #252545;
+    border-radius: 13px; padding: 1rem 1.2rem; margin-bottom: 1.8rem;
+}
+.ms-title { font-size: .74rem; color: #A0ADB8; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; margin-bottom: .8rem; }
+.ms-row { display: flex; justify-content: space-between; font-size: .87rem; color: #ccc; padding: .24rem 0; }
+.ms-total {
+    border-top: 1px solid #252545; margin-top: .7rem; padding-top: .7rem;
+    display: flex; justify-content: space-between; align-items: center;
+}
+.ms-total .msl { color: #A0ADB8; font-size: .84rem; font-weight: 700; }
+.ms-total .msv { color: #00FF88; font-family: 'Orbitron',sans-serif; font-size: 1.28rem; font-weight: 900; }
+
+/* ── PayPal ── */
+.pp-logo { font-size: 4rem; margin: 1rem 0 .6rem; }
+.pp-info { color: #A0ADB8; font-size: .87rem; line-height: 1.65; margin-bottom: 1.4rem; }
+.pp-email {
+    background: rgba(0,156,222,.09); border: 1px solid rgba(0,156,222,.32);
+    border-radius: 10px; padding: 1rem;
+    color: #009cde; font-weight: 700; font-size: .93rem; margin-bottom: 1.5rem;
+}
+
+/* ── Cerrar modal ── */
+.modal-x {
+    position: absolute; top: 1.2rem; right: 1.2rem;
+    background: rgba(255,255,255,.06); border: 1px solid #252545;
+    color: #A0ADB8; width: 34px; height: 34px; border-radius: 8px;
+    cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; transition: all .2s;
+}
+.modal-x:hover { background: rgba(255,0,110,.15); border-color: #FF006E; color: #FF006E; }
+.modal-title {
+    font-family: 'Orbitron',sans-serif; color: #fff; font-size: 1.13rem;
+    letter-spacing: 1px; margin: 0 0 1.5rem; display: flex; align-items: center; gap: .75rem;
+}
+.modal-title em { color: #00D4FF; font-style: normal; }
+
+/* ── Spinner ── */
+.rsp-spinner {
+    width: 20px; height: 20px; border: 3px solid rgba(0,0,0,.2);
+    border-top-color: #000; border-radius: 50%;
+    animation: rspSpin .7s linear infinite;
+    display: inline-block; vertical-align: middle; margin-right: .45rem;
+}
+.order-badge {
+    display: inline-block;
+    background: linear-gradient(135deg,#09091d,#1a1a3e);
+    color: #00D4FF; border: 1px solid rgba(0,212,255,.4);
+    border-radius: 8px; padding: .3rem .8rem;
+    font-family: 'Orbitron',sans-serif; font-size: .88rem; font-weight: 700; letter-spacing: 1px;
+}
+
+/* ── Keyframes ── */
+@@keyframes rspSlideUp  { from{opacity:0;transform:translateY(38px)} to{opacity:1;transform:translateY(0)} }
+@@keyframes rspPop      { from{opacity:0;transform:scale(.84)} to{opacity:1;transform:scale(1)} }
+@@keyframes rspFadeIn   { from{opacity:0} to{opacity:1} }
+@@keyframes rspPulse    { 0%,100%{box-shadow:0 0 30px rgba(0,255,136,.4)} 50%{box-shadow:0 0 52px rgba(0,255,136,.72)} }
+@@keyframes rspSpin     { to{transform:rotate(360deg)} }
+@@keyframes rspShake    { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
+</style>
+
+<!-- ══════════════════════════════════════════════
+     PÁGINA — CARRITO
+══════════════════════════════════════════════ -->
 <div class="container" style="padding: 2rem 0; min-height: 70vh;">
     <h1 style="font-family: 'Orbitron', sans-serif; color: #FFFFFF; border-bottom: 2px solid #00D4FF; padding-bottom: 10px; display: inline-block;">
         🛒 Tu Carrito de Compras
@@ -11,7 +224,7 @@
 
     @if (TempData["ErrorStock"] != null)
     {
-        <div style="background: rgba(255, 0, 110, 0.1); color: #FF006E; border: 1px solid #FF006E; padding: 15px; border-radius: 8px; margin-top: 15px; text-align: center; font-weight: bold;">
+        <div style="background: rgba(255,0,110,.1); color: #FF006E; border: 1px solid #FF006E; padding: 15px; border-radius: 8px; margin-top: 15px; text-align: center; font-weight: bold;">
             @TempData["ErrorStock"]
         </div>
     }
@@ -50,7 +263,6 @@
                             </td>
                             <td style="padding: 15px 10px; color: #A0ADB8;">$@item.Precio.ToString("0.00")</td>
 
-                            <!-- 🚀 NUEVO: Botones de Sumar y Restar -->
                             <td style="padding: 15px 10px;">
                                 <div style="display: flex; align-items: center; gap: 10px;">
                                     <form method="post" asp-page-handler="ActualizarCantidad" style="margin: 0;">
@@ -58,9 +270,7 @@
                                         <input type="hidden" name="cambio" value="-1" />
                                         <button type="submit" style="background: #1e1e3f; color: white; border: 1px solid #30363d; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.2s;" onmouseover="this.style.background='#FF006E'" onmouseout="this.style.background='#1e1e3f'">-</button>
                                     </form>
-
                                     <span style="color: #FFFFFF; font-weight: bold; width: 20px; text-align: center; font-size: 1.1rem;">@item.Cantidad</span>
-
                                     <form method="post" asp-page-handler="ActualizarCantidad" style="margin: 0;">
                                         <input type="hidden" name="id" value="@item.ProductoId" />
                                         <input type="hidden" name="cambio" value="1" />
@@ -73,9 +283,7 @@
                             <td style="padding: 15px 10px; text-align: center;">
                                 <form method="post" asp-page-handler="Eliminar">
                                     <input type="hidden" name="id" value="@item.ProductoId" />
-                                    <button type="submit" style="background: transparent; border: 1px solid #FF006E; color: #FF006E; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.2s;">
-                                        ❌
-                                    </button>
+                                    <button type="submit" style="background: transparent; border: 1px solid #FF006E; color: #FF006E; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.2s;">❌</button>
                                 </form>
                             </td>
                         </tr>
@@ -83,52 +291,317 @@
                 </tbody>
             </table>
 
-            <!-- Sección de Totales y Botones -->
+            <!-- Totales y acciones -->
             <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 30px; padding-top: 20px; border-top: 2px dashed #30363d;">
 
-                <!-- 🚀 NUEVO: Botón de Vaciar Carrito mejorado -->
                 <form method="post" asp-page-handler="Vaciar">
-                    <button type="submit" style="background: transparent; border: 2px solid #FF006E; color: #FF006E; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; font-family: 'Orbitron', sans-serif; transition: 0.3s; box-shadow: 0 0 10px rgba(255, 0, 110, 0.2);" onmouseover="this.style.background='#FF006E'; this.style.color='white';" onmouseout="this.style.background='transparent'; this.style.color='#FF006E';">
+                    <button type="submit" style="background: transparent; border: 2px solid #FF006E; color: #FF006E; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; font-family: 'Orbitron', sans-serif; transition: 0.3s; box-shadow: 0 0 10px rgba(255,0,110,0.2);" onmouseover="this.style.background='#FF006E'; this.style.color='white';" onmouseout="this.style.background='transparent'; this.style.color='#FF006E';">
                         🗑️ VACIAR CARRITO
                     </button>
                 </form>
 
                 <div style="text-align: right;">
                     <h3 style="color: #A0ADB8; margin: 0; font-size: 1rem;">TOTAL A PAGAR</h3>
-                    <h2 id="total-precio" style="color: #00FF88; font-family: 'Orbitron', sans-serif; font-size: 2.5rem; margin: 5px 0 20px 0;">
+                    <h2 style="color: #00FF88; font-family: 'Orbitron', sans-serif; font-size: 2.5rem; margin: 5px 0 20px 0;">
                         $@Model.Total.ToString("0.00")
                     </h2>
 
                     @if (User.Identity != null && User.Identity.IsAuthenticated)
                     {
-                        <!-- Usuario logueado: mostrar botón de pago -->
-                        <form method="post" asp-page-handler="ProcesarCompra">
-                            <button type="submit" style="background: linear-gradient(135deg, #00FF88, #00b35e); color: #000; border: none; padding: 15px 30px; border-radius: 8px; font-weight: 900; font-size: 1.2rem; font-family: 'Orbitron', sans-serif; cursor: pointer; box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3); transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-                                💳 PROCESAR COMPRA
-                            </button>
-                        </form>
+                        <button type="button" id="btn-abrir-pago" onclick="abrirPago()"
+                            style="background: linear-gradient(135deg,#00FF88,#00b35e); color:#000; border:none; padding:15px 30px; border-radius:8px; font-weight:900; font-size:1.2rem; font-family:'Orbitron',sans-serif; cursor:pointer; box-shadow:0 4px 15px rgba(0,255,136,.3); transition:transform .2s;"
+                            onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                            💳 PROCESAR COMPRA
+                        </button>
                     }
                     else
                     {
-                        <!-- Usuario NO logueado: aviso y botón de login -->
-                        <div style="background: rgba(0,212,255,0.08); border: 1px solid rgba(0,212,255,0.3); border-radius: 12px; padding: 1.2rem 1.5rem; text-align: center; max-width: 320px;">
-                            <p style="color: #A0ADB8; font-size: 0.9rem; margin: 0 0 12px;">
-                                🔒 Debes <strong style="color: #00D4FF;">iniciar sesión</strong> o <strong style="color:#00FF88;">registrarte</strong> para pagar.<br/>
-                                <span style="font-size:0.78rem; color:#666;">Tu carrito se conservará.</span>
+                        <div style="background: rgba(0,212,255,.08); border: 1px solid rgba(0,212,255,.3); border-radius: 12px; padding: 1.2rem 1.5rem; text-align: center; max-width: 320px;">
+                            <p style="color: #A0ADB8; font-size: .9rem; margin: 0 0 12px;">
+                                🔒 Debes <strong style="color:#00D4FF;">iniciar sesión</strong> o <strong style="color:#00FF88;">registrarte</strong> para pagar.<br/>
+                                <span style="font-size:.78rem; color:#666;">Tu carrito se conservará.</span>
                             </p>
                             <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-                                <a asp-page="/Auth/Login" style="background: linear-gradient(135deg,#7B2FBE,#4a1c73); color:#fff; padding:10px 20px; border-radius:8px; font-weight:700; text-decoration:none; font-family:'Orbitron',sans-serif; font-size:0.8rem;">
-                                    🔑 INICIAR SESIÓN
-                                </a>
-                                <a asp-page="/Auth/Registro" style="background: linear-gradient(135deg,#00FF88,#00b35e); color:#000; padding:10px 20px; border-radius:8px; font-weight:700; text-decoration:none; font-family:'Orbitron',sans-serif; font-size:0.8rem;">
-                                    ✅ REGISTRARSE
-                                </a>
+                                <a asp-page="/Auth/Login" style="background:linear-gradient(135deg,#7B2FBE,#4a1c73); color:#fff; padding:10px 20px; border-radius:8px; font-weight:700; text-decoration:none; font-family:'Orbitron',sans-serif; font-size:.8rem;">🔑 INICIAR SESIÓN</a>
+                                <a asp-page="/Auth/Registro" style="background:linear-gradient(135deg,#00FF88,#00b35e); color:#000; padding:10px 20px; border-radius:8px; font-weight:700; text-decoration:none; font-family:'Orbitron',sans-serif; font-size:.8rem;">✅ REGISTRARSE</a>
                             </div>
                         </div>
                     }
                 </div>
             </div>
-
         </div>
     }
 </div>
+
+<!-- ══════════════════════════════════════════════
+     OVERLAY 1 — MODAL MÉTODO DE PAGO
+══════════════════════════════════════════════ -->
+<div id="pay-overlay" class="rsp-overlay" onclick="overlayClick(event,'pay-overlay')">
+    <div class="pay-modal">
+        <button class="modal-x" onclick="cerrarPago()" title="Cerrar">✕</button>
+        <h2 class="modal-title">💳 <em>Selecciona tu</em> método de pago</h2>
+
+        <!-- Resumen del pedido -->
+        <div class="modal-summary">
+            <div class="ms-title">📋 Resumen del pedido</div>
+            @foreach (var item in Model.Carrito)
+            {
+                <div class="ms-row">
+                    <span>@item.Nombre × @item.Cantidad</span>
+                    <span>$@((item.Precio * item.Cantidad).ToString("0.00"))</span>
+                </div>
+            }
+            <div class="ms-total">
+                <span class="msl">TOTAL</span>
+                <span class="msv">$@Model.Total.ToString("0.00")</span>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="method-tabs">
+            <div class="method-tab selected" id="tab-card" onclick="setMetodo('card')">
+                <div class="tab-badge">✓</div>
+                <div class="ti">💳</div>
+                <div class="tl">TARJETA</div>
+            </div>
+            <div class="method-tab" id="tab-paypal" onclick="setMetodo('paypal')">
+                <div class="tab-badge">✓</div>
+                <div class="ti">🅿️</div>
+                <div class="tl">PAYPAL</div>
+            </div>
+        </div>
+
+        <!-- Formulario TARJETA -->
+        <div id="form-card" class="card-form active">
+            <div class="fg">
+                <label class="fl">Nombre en la tarjeta</label>
+                <input id="card-name" class="fi" type="text" placeholder="Juan García" maxlength="60" />
+            </div>
+            <div class="fg">
+                <label class="fl">Número de tarjeta</label>
+                <input id="card-number" class="fi" type="text" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCard(this)" />
+            </div>
+            <div class="form-row2">
+                <div class="fg">
+                    <label class="fl">Vencimiento</label>
+                    <input id="card-exp" class="fi" type="text" placeholder="MM/AA" maxlength="5" oninput="fmtExp(this)" />
+                </div>
+                <div class="fg">
+                    <label class="fl">CVV</label>
+                    <input id="card-cvv" class="fi" type="password" placeholder="•••" maxlength="4" />
+                </div>
+            </div>
+            <button class="btn-pay" id="btn-pagar-card" onclick="pagar('card')">
+                🔒 PAGAR $@Model.Total.ToString("0.00")
+            </button>
+        </div>
+
+        <!-- Formulario PAYPAL -->
+        <div id="form-paypal" class="paypal-form">
+            <div class="pp-logo">🅿️</div>
+            <p class="pp-info">Serás redirigido a PayPal para completar el pago de forma segura. Una vez autorizado, tu pedido quedará registrado automáticamente.</p>
+            <div class="pp-email">📧 Pago hacia: <strong>pagos@respawnshow.com</strong></div>
+            <button class="btn-pay btn-pp" id="btn-pagar-paypal" onclick="pagar('paypal')">
+                🅿️ PAGAR CON PAYPAL &nbsp;$@Model.Total.ToString("0.00")
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     OVERLAY 2 — FACTURA / RECIBO
+══════════════════════════════════════════════ -->
+<div id="receipt-overlay" class="rsp-overlay">
+    <div class="receipt-modal">
+
+        <div class="rcp-header">
+            <div class="rcp-check">✓</div>
+            <h2>¡ORDEN RECIBIDA!</h2>
+            <p>Tu solicitud de compra ha sido registrada correctamente</p>
+        </div>
+
+        <div class="rcp-body">
+            <!-- Número de orden + Fecha -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.3rem;">
+                <div>
+                    <div style="font-size:.72rem; color:#888; margin-bottom:.3rem; text-transform:uppercase; letter-spacing:.4px;">N° de Orden</div>
+                    <div class="order-badge" id="rcp-order-num">#RSP-000000</div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:.72rem; color:#888; margin-bottom:.3rem; text-transform:uppercase; letter-spacing:.4px;">Fecha</div>
+                    <div style="font-size:.87rem; font-weight:600; color:#333;" id="rcp-date">—</div>
+                </div>
+            </div>
+
+            <!-- Ítems -->
+            <div class="rcp-row rcp-head-row"><span>Producto</span><span>Subtotal</span></div>
+            <div id="rcp-items">
+                @foreach (var item in Model.Carrito)
+                {
+                    <div class="rcp-row">
+                        <span class="rl">@item.Nombre × @item.Cantidad</span>
+                        <span class="rv">$@((item.Precio * item.Cantidad).ToString("0.00"))</span>
+                    </div>
+                }
+            </div>
+
+            <!-- Método -->
+            <div class="rcp-row" style="margin-top:.5rem;">
+                <span class="rl">Método de pago</span>
+                <span class="rv" id="rcp-method">—</span>
+            </div>
+
+            <!-- Total -->
+            <div class="rcp-total">
+                <span class="rl">TOTAL PAGADO</span>
+                <span class="rv">$@Model.Total.ToString("0.00")</span>
+            </div>
+
+            <!-- Aviso confirmación admin -->
+            <div class="admin-notice">
+                <div class="ni">⏳</div>
+                <p>
+                    <strong>Pedido pendiente de confirmación.</strong><br/>
+                    Un <strong>administrador</strong> revisará y aprobará tu pago en un plazo de <strong>1 a 24 horas hábiles</strong>.
+                    Recibirás una notificación cuando tu orden sea confirmada. Guarda tu número de orden para cualquier consulta.
+                </p>
+            </div>
+        </div>
+
+        <div class="rcp-footer">
+            <p>Gracias por tu compra en <strong>Respawn Show</strong> 🎮 — ¡Esperamos que disfrutes tu juego!</p>
+            <button class="rcp-close-btn" onclick="confirmarYRedirigir()">ENTENDIDO — VOLVER AL INICIO</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════ -->
+<script>
+    // Datos del total para los botones
+    const RSP_TOTAL = "@Model.Total.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)";
+
+    let metodoActual = 'card';
+
+    /* ── Abrir / cerrar modal de pago ── */
+    function abrirPago() {
+        document.getElementById('pay-overlay').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    function cerrarPago() {
+        document.getElementById('pay-overlay').classList.remove('active');
+        document.body.style.overflow = '';
+        resetBtns();
+    }
+    function overlayClick(e, id) {
+        if (e.target.id === id) {
+            if (id === 'pay-overlay') cerrarPago();
+        }
+    }
+
+    /* ── Cambiar método ── */
+    function setMetodo(m) {
+        metodoActual = m;
+        document.getElementById('tab-card').classList.toggle('selected', m === 'card');
+        document.getElementById('tab-paypal').classList.toggle('selected', m === 'paypal');
+        document.getElementById('form-card').classList.toggle('active', m === 'card');
+        document.getElementById('form-paypal').classList.toggle('active', m === 'paypal');
+        resetBtns();
+    }
+
+    /* ── Formateadores ── */
+    function fmtCard(el) {
+        let v = el.value.replace(/\D/g, '').substring(0, 16);
+        el.value = v.replace(/(.{4})/g, '$1 ').trim();
+    }
+    function fmtExp(el) {
+        let v = el.value.replace(/\D/g, '').substring(0, 4);
+        if (v.length >= 3) v = v.slice(0,2) + '/' + v.slice(2);
+        el.value = v;
+    }
+
+    /* ── Procesar pago ── */
+    function pagar(metodo) {
+        if (metodo === 'card') {
+            const name   = document.getElementById('card-name').value.trim();
+            const number = document.getElementById('card-number').value.replace(/\s/g,'');
+            const exp    = document.getElementById('card-exp').value.trim();
+            const cvv    = document.getElementById('card-cvv').value.trim();
+
+            if (!name || number.length < 16 || exp.length < 5 || cvv.length < 3) {
+                errorBtn('btn-pagar-card', '⚠️ Completa todos los campos', '🔒 PAGAR $' + RSP_TOTAL);
+                return;
+            }
+        }
+
+        const btnId = metodo === 'card' ? 'btn-pagar-card' : 'btn-pagar-paypal';
+        const btn   = document.getElementById(btnId);
+        btn.disabled = true;
+        btn.innerHTML = '<span class="rsp-spinner"></span> PROCESANDO PAGO...';
+
+        // Simula procesamiento (2 s) → muestra factura
+        setTimeout(() => {
+            cerrarPago();
+            mostrarFactura(metodo);
+        }, 2000);
+    }
+
+    /* ── Mostrar factura ── */
+    function mostrarFactura(metodo) {
+        // Número de orden
+        const orderId = '#RSP-' + Math.floor(100000 + Math.random() * 900000);
+        document.getElementById('rcp-order-num').textContent = orderId;
+
+        // Fecha
+        const ahora = new Date();
+        const opts  = { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' };
+        document.getElementById('rcp-date').textContent = ahora.toLocaleDateString('es-MX', opts);
+
+        // Método
+        document.getElementById('rcp-method').textContent =
+            metodo === 'card' ? '💳 Tarjeta de crédito / débito' : '🅿️ PayPal';
+
+        document.getElementById('receipt-overlay').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    /* ── Confirmar y enviar al servidor (vaciar carrito) ── */
+    function confirmarYRedirigir() {
+        const form  = document.createElement('form');
+        form.method = 'post';
+        form.action = window.location.pathname + '?handler=ProcesarCompra';
+
+        // Antiforgery token
+        const tkEl = document.querySelector('input[name="__RequestVerificationToken"]');
+        if (tkEl) {
+            const t = document.createElement('input');
+            t.type = 'hidden'; t.name = '__RequestVerificationToken'; t.value = tkEl.value;
+            form.appendChild(t);
+        }
+        document.body.appendChild(form);
+        form.submit();
+    }
+
+    /* ── Helpers ── */
+    function errorBtn(id, msgErr, msgOk) {
+        const btn = document.getElementById(id);
+        const wasClass = btn.className;
+        btn.style.background  = 'linear-gradient(135deg,#FF006E,#cc0055)';
+        btn.style.animation   = 'rspShake .4s ease';
+        btn.style.color       = '#fff';
+        btn.textContent       = msgErr;
+        setTimeout(() => {
+            btn.style.background  = '';
+            btn.style.animation   = '';
+            btn.style.color       = '';
+            btn.innerHTML         = msgOk;
+        }, 2200);
+    }
+    function resetBtns() {
+        const bc = document.getElementById('btn-pagar-card');
+        const bp = document.getElementById('btn-pagar-paypal');
+        if (bc) { bc.disabled = false; bc.innerHTML = '🔒 PAGAR $' + RSP_TOTAL; }
+        if (bp) { bp.disabled = false; bp.innerHTML = '🅿️ PAGAR CON PAYPAL &nbsp;$' + RSP_TOTAL; }
+    }
+</script>

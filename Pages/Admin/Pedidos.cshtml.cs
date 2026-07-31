@@ -24,7 +24,17 @@ namespace Respawn_Show_Razor.Pages.Admin
         public async Task<IActionResult> OnPostCambiarEstadoAsync(int pedidoId, string nuevoEstado)
         {
             await _pedidoService.ActualizarEstadoAsync(pedidoId, nuevoEstado);
+            TempData["MensajeAdmin"] = $"✅ Pedido #{pedidoId:D5} actualizado a: {nuevoEstado}";
+            return RedirectToPage();
+        }
+
+        public async Task<IActionResult> OnPostEliminarPedidoAsync(int pedidoId)
+        {
+            bool ok = await _pedidoService.EliminarPedidoAsync(pedidoId);
+            TempData["MensajeAdmin"] = ok
+                ? $"🗑️ Pedido #{pedidoId:D5} eliminado correctamente."
+                : $"❌ No se pudo eliminar el pedido #{pedidoId:D5}. Intenta de nuevo.";
             return RedirectToPage();
         }
     }
-}
+}

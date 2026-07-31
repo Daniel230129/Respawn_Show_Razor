@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using System.Text;
 using Respawn_Show_Razor.Models;
 
@@ -46,18 +46,21 @@ namespace Respawn_Show_Razor.Services
             return response.IsSuccessStatusCode;
         }
 
-        // 4. PARA EL CLIENTE: Trae solo los pedidos de su historial (Filtrado local)
+        // 4. PARA EL CLIENTE: Trae solo los pedidos de su historial (Llama al endpoint correcto)
         public async Task<List<Pedido>> GetPedidosPorUsuarioAsync(int usuarioId)
         {
-            // 1. Llamamos a la ruta general que sabemos que SÍ funciona (la del admin)
-            var response = await _httpClient.GetAsync($"{_baseUrl}/Pedidos");
+            var response = await _httpClient.GetAsync($"{_baseUrl}/Pedidos/usuario/{usuarioId}");
             if (!response.IsSuccessStatusCode) return new List<Pedido>();
 
             var json = await response.Content.ReadAsStringAsync();
-            var todosLosPedidos = JsonSerializer.Deserialize<List<Pedido>>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<Pedido>();
+            return JsonSerializer.Deserialize<List<Pedido>>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<Pedido>();
+        }
 
-            // 2. Filtramos la lista para devolver SOLO los pedidos que le pertenecen a este usuario
-            return todosLosPedidos.Where(p => p.UsuarioId == usuarioId).ToList();
+        // 5. PARA EL ADMIN: Eliminar un pedido
+        public async Task<bool> EliminarPedidoAsync(int id)
+        {
+            var response = await _httpClient.DeleteAsync($"{_baseUrl}/Pedidos/{id}");
+            return response.IsSuccessStatusCode;
         }
     }
 }
