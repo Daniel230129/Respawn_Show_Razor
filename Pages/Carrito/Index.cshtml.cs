@@ -2,14 +2,14 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Respawn_Show_Razor.Models;
 using Respawn_Show_Razor.Services;
-using System.Security.Claims; // 🚀 Necesario para saber qué usuario está comprando
+using System.Security.Claims;
 
 namespace Respawn_Show_Razor.Pages.Carrito
 {
     public class IndexModel : PageModel
     {
         private readonly ProductoService _productoService;
-        private readonly PedidoService _pedidoService; // 🚀 Agregamos el servicio de pedidos
+        private readonly PedidoService _pedidoService;
 
         public IndexModel(ProductoService productoService, PedidoService pedidoService)
         {
@@ -78,10 +78,8 @@ namespace Respawn_Show_Razor.Pages.Carrito
             return RedirectToPage();
         }
 
-        // 🚀 NUEVO: EL GRAN BOTÓN DE COMPRAR
         public async Task<IActionResult> OnPostProcesarCompraAsync()
         {
-            // Si no está logueado, redirigir al login
             if (User.Identity == null || !User.Identity.IsAuthenticated)
             {
                 TempData["MensajeLogin"] = "⚠️ Debes iniciar sesión para procesar tu compra. ¡Tu carrito se guardará!";
@@ -91,11 +89,9 @@ namespace Respawn_Show_Razor.Pages.Carrito
             var carrito = HttpContext.Session.Get<List<ItemCarrito>>("CarritoCompras") ?? new List<ItemCarrito>();
             if (!carrito.Any()) return RedirectToPage();
 
-            // 1. Buscamos el ID del usuario que inició sesión. (Si no hay sesión, asume el usuario 1 para no fallar)
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             int usuarioId = int.TryParse(userIdClaim, out int id) ? id : 1;
 
-            // 2. Armamos el paquete EXACTO como lo pide tu Swagger
             var payload = new
             {
                 pedido = new
@@ -113,19 +109,16 @@ namespace Respawn_Show_Razor.Pages.Carrito
                 }).ToList()
             };
 
-            // 3. Lo disparamos a tu API
             bool exito = await _pedidoService.ProcesarCompraAsync(payload);
 
             if (exito)
             {
-                // Si la API dice "Todo nítido", vaciamos el carrito y mandamos mensaje
                 HttpContext.Session.Remove("CarritoCompras");
                 TempData["CompraExitosa"] = "🎮 ¡Compra procesada con éxito! Los juegos son tuyos.";
-                return RedirectToPage("/Index"); // Te devuelve a la página de inicio
+                return RedirectToPage("/Index");
             }
             else
             {
-                // Si la API falla (ej: falló el stock interno)
                 TempData["ErrorStock"] = "❌ Hubo un problema al procesar la compra en el servidor. Intenta de nuevo.";
                 return RedirectToPage();
             }

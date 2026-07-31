@@ -19,12 +19,10 @@ namespace Respawn_Show_Razor.Pages.MisPedidos
 
         public async Task<IActionResult> OnGetAsync()
         {
-            // Buscamos quién es el usuario logueado
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
             if (int.TryParse(userIdClaim, out int usuarioId))
             {
-                // Buscamos sus pedidos en la API
                 MisPedidos = await _pedidoService.GetPedidosPorUsuarioAsync(usuarioId);
             }
 

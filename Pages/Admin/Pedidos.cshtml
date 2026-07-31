@@ -35,7 +35,7 @@
                         <td style="padding: 16px; color: #00FF88; font-family: 'Orbitron', sans-serif; font-weight: bold;">$@p.TotalPagado.ToString("0.00")</td>
 
                         <td style="padding: 16px;">
-                            <!-- Ajustamos los colores según tus estados reales -->
+                            
                             <span style="background: @(p.Estado == "Completado" ? "rgba(0,255,136,0.2)" : "rgba(255,215,0,0.2)");
                                 color: @(p.Estado == "Completado" ? "#00FF88" : "#FFD700");
                                 padding: 6px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: bold;">
@@ -47,7 +47,7 @@
                                 <input type="hidden" name="pedidoId" value="@p.Id" />
 
                                 <select name="nuevoEstado" style="padding: 8px; border-radius: 6px; background: #0a0a1a; color: white; border: 1px solid #30363d;">
-                                    <!-- Ajustamos los <option> a tus estados reales -->
+                                
                                     <option value="En proceso" selected="@(p.Estado == "En proceso")">En proceso</option>
                                     <option value="Completado" selected="@(p.Estado == "Completado")">Completado</option>
                                 </select>

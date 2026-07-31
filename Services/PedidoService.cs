@@ -15,7 +15,6 @@ namespace Respawn_Show_Razor.Services
             _baseUrl = config["ApiSettings:BaseUrl"];
         }
 
-        // 1. PARA EL ADMIN: Trae todos los pedidos de la tienda
         public async Task<List<Pedido>> GetPedidosAsync()
         {
             var response = await _httpClient.GetAsync($"{_baseUrl}/Pedidos");
@@ -25,7 +24,6 @@ namespace Respawn_Show_Razor.Services
             return JsonSerializer.Deserialize<List<Pedido>>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<Pedido>();
         }
 
-        // 2. PARA EL ADMIN: Actualiza si un pedido está completado o pendiente
         public async Task<bool> ActualizarEstadoAsync(int id, string nuevoEstado)
         {
             var body = new { estado = nuevoEstado };
@@ -36,7 +34,6 @@ namespace Respawn_Show_Razor.Services
             return response.IsSuccessStatusCode;
         }
 
-        // 3. PARA EL CARRITO: Dispara la compra a la base de datos
         public async Task<bool> ProcesarCompraAsync(object payload)
         {
             var json = JsonSerializer.Serialize(payload);
@@ -46,17 +43,14 @@ namespace Respawn_Show_Razor.Services
             return response.IsSuccessStatusCode;
         }
 
-        // 4. PARA EL CLIENTE: Trae solo los pedidos de su historial (Filtrado local)
         public async Task<List<Pedido>> GetPedidosPorUsuarioAsync(int usuarioId)
         {
-            // 1. Llamamos a la ruta general que sabemos que SÍ funciona (la del admin)
             var response = await _httpClient.GetAsync($"{_baseUrl}/Pedidos");
             if (!response.IsSuccessStatusCode) return new List<Pedido>();
 
             var json = await response.Content.ReadAsStringAsync();
             var todosLosPedidos = JsonSerializer.Deserialize<List<Pedido>>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new List<Pedido>();
 
-            // 2. Filtramos la lista para devolver SOLO los pedidos que le pertenecen a este usuario
             return todosLosPedidos.Where(p => p.UsuarioId == usuarioId).ToList();
         }
     }

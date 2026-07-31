@@ -50,7 +50,7 @@
                             </td>
                             <td style="padding: 15px 10px; color: #A0ADB8;">$@item.Precio.ToString("0.00")</td>
 
-                            <!-- 🚀 NUEVO: Botones de Sumar y Restar -->
+                            <!-- Botones de Sumar y Restar -->
                             <td style="padding: 15px 10px;">
                                 <div style="display: flex; align-items: center; gap: 10px;">
                                     <form method="post" asp-page-handler="ActualizarCantidad" style="margin: 0;">
@@ -86,7 +86,7 @@
             <!-- Sección de Totales y Botones -->
             <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 30px; padding-top: 20px; border-top: 2px dashed #30363d;">
 
-                <!-- 🚀 NUEVO: Botón de Vaciar Carrito mejorado -->
+                <!-- Botón de Vaciar Carrito mejorado -->
                 <form method="post" asp-page-handler="Vaciar">
                     <button type="submit" style="background: transparent; border: 2px solid #FF006E; color: #FF006E; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; font-family: 'Orbitron', sans-serif; transition: 0.3s; box-shadow: 0 0 10px rgba(255, 0, 110, 0.2);" onmouseover="this.style.background='#FF006E'; this.style.color='white';" onmouseout="this.style.background='transparent'; this.style.color='#FF006E';">
                         🗑️ VACIAR CARRITO

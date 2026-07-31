@@ -22,7 +22,6 @@ namespace Respawn_Show_Razor.Pages.Admin
             Productos = await _productoService.GetProductosAsync();
         }
 
-        // Se ejecuta cuando el admin presiona "Borrar" en algún juego
         public async Task<IActionResult> OnPostEliminarAsync(int id)
         {
             await _productoService.EliminarProductoAsync(id);

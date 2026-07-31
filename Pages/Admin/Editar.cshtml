@@ -9,7 +9,6 @@
 
     <form method="post" style="display: flex; flex-direction: column; gap: 15px;">
 
-        <!-- MUY IMPORTANTE: El ID oculto para que no se pierda al guardar -->
         <input type="hidden" asp-for="Producto.Id" />
 
         <!-- Nombre -->
@@ -94,7 +93,6 @@
     </form>
 </div>
 
-<!-- SCRIPT SOLO PARA LA PREVISUALIZACIÓN -->
 @section Scripts {
     <script>
         function actualizarPreview() {
